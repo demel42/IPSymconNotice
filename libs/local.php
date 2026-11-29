@@ -58,25 +58,30 @@ trait NoticeLocalLib
     public static $MODE_MAIL = 1;
     public static $MODE_SMS = 2;
     public static $MODE_SCRIPT = 3;
+    public static $MODE_TILEVISU = 4;
 
     private function ModeMapping()
     {
         return [
-            self::$MODE_WEBFRONT    => [
+            self::$MODE_WEBFRONT => [
                 'tag'     => 'wf',
                 'caption' => 'Webfront',
             ],
-            self::$MODE_MAIL   => [
+            self::$MODE_MAIL => [
                 'tag'     => 'mail',
                 'caption' => 'Mail',
             ],
-            self::$MODE_SMS    => [
+            self::$MODE_SMS => [
                 'tag'     => 'sms',
                 'caption' => 'SMS',
             ],
             self::$MODE_SCRIPT => [
                 'tag'     => 'script',
                 'caption' => 'Script',
+            ],
+            self::$MODE_TILEVISU => [
+                'tag'     => 'tile',
+                'caption' => 'Tile visu',
             ],
         ];
     }
@@ -104,7 +109,7 @@ trait NoticeLocalLib
         $r = explode('/', $target);
         return [
             'user_id'      => $r[0],
-            'mode'         => isset($r[1]) ? $r[1] : '',
+            'mode'         => $r[1] ?? '',
         ];
     }
 
@@ -289,5 +294,23 @@ trait NoticeLocalLib
             ['value' => 'trickling', 'caption' => $this->Translate('trickling')],
             ['value' => 'turn', 'caption' => $this->Translate('turn')],
         ];
+    }
+
+    private function TileVisuSounds()
+    {
+        // die Kachel-Visualisierung kennt dieselben Signaltöne wie das WebFront
+        return $this->WebfrontSounds();
+    }
+
+    // kürzt einen UTF-8-String auf maximal $maxlen Zeichen (nicht Bytes), ohne Multibyte-Zeichen zu zerteilen
+    private function TruncateUtf8(string $s, int $maxlen)
+    {
+        if (strlen($s) <= $maxlen) {
+            return $s;
+        }
+        if (preg_match('/^.{0,' . $maxlen . '}/us', $s, $r) === 1) {
+            return $r[0];
+        }
+        return substr($s, 0, $maxlen);
     }
 }

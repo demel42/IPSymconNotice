@@ -44,6 +44,11 @@ class NoticeRule extends IPSModule
         $this->RegisterPropertyString('default_script_signal_warn', '');
         $this->RegisterPropertyString('default_script_signal_alert', '');
 
+        $this->RegisterPropertyString('default_tilevisu_sound_info', '');
+        $this->RegisterPropertyString('default_tilevisu_sound_notice', '');
+        $this->RegisterPropertyString('default_tilevisu_sound_warn', '');
+        $this->RegisterPropertyString('default_tilevisu_sound_alert', '');
+
         $this->RegisterPropertyBoolean('log_additionally', false);
 
         $this->RegisterPropertyString('recipients', json_encode([]));
@@ -272,6 +277,50 @@ class NoticeRule extends IPSModule
                 ],
             ],
         ];
+        $items[] = [
+            'type'      => 'ExpansionPanel',
+            'caption'   => 'Tile visualisation',
+            'expanded'  => false,
+            'items'     => [
+                [
+                    'type'    => 'RowLayout',
+                    'items'   => [
+                        [
+                            'type'    => 'Label',
+                            'caption' => 'Default sounds',
+                        ],
+                        [
+                            'type'     => 'Select',
+                            'options'  => $this->TileVisuSounds(),
+                            'name'     => 'default_tilevisu_sound_info',
+                            'caption'  => 'Information',
+                            'width'    => '200px',
+                        ],
+                        [
+                            'type'     => 'Select',
+                            'options'  => $this->TileVisuSounds(),
+                            'name'     => 'default_tilevisu_sound_notice',
+                            'caption'  => 'Notice',
+                            'width'    => '200px',
+                        ],
+                        [
+                            'type'     => 'Select',
+                            'options'  => $this->TileVisuSounds(),
+                            'name'     => 'default_tilevisu_sound_warn',
+                            'caption'  => 'Warning',
+                            'width'    => '200px',
+                        ],
+                        [
+                            'type'     => 'Select',
+                            'options'  => $this->TileVisuSounds(),
+                            'name'     => 'default_tilevisu_sound_alert',
+                            'caption'  => 'Alert',
+                            'width'    => '200px',
+                        ],
+                    ],
+                ],
+            ],
+        ];
 
         $noticeBase = $this->GetNoticeBase();
         if (IPS_InstanceExists($noticeBase)) {
@@ -479,18 +528,40 @@ class NoticeRule extends IPSModule
                             'type'     => 'SelectModule',
                             'moduleID' => '{3565B1F2-8F7B-4311-A4B6-1BF1D868F39E}',
                             'caption'  => 'Webfront',
-                            'name'     => 'instID',
+                            'name'     => 'test_wf_instID',
                         ],
                         [
                             'type'     => 'Select',
                             'options'  => $this->WebfrontSounds(),
-                            'name'     => 'sound',
+                            'name'     => 'test_wf_sound',
                             'caption'  => 'Sound',
                         ],
                         [
                             'type'    => 'Button',
                             'caption' => 'Test sound',
-                            'onClick' => 'WFC_PushNotification($instID, "' . $this->Translate('Test sound') . '", $sound, $sound, 0);',
+                            'onClick' => 'WFC_PushNotification($test_wf_instID, "' . $this->Translate('Test sound') . '", $test_wf_sound, $test_wf_sound, 0);',
+                        ],
+                    ],
+                ],
+                [
+                    'type'    => 'RowLayout',
+                    'items'   => [
+                        [
+                            'type'     => 'SelectModule',
+                            'moduleID' => '{B5B875BB-9B76-45FD-4E67-2607E45B3AC4}',
+                            'caption'  => 'Tile visualisation',
+                            'name'     => 'test_tile_instID',
+                        ],
+                        [
+                            'type'     => 'Select',
+                            'options'  => $this->TileVisuSounds(),
+                            'name'     => 'test_tile_sound',
+                            'caption'  => 'Sound',
+                        ],
+                        [
+                            'type'    => 'Button',
+                            'caption' => 'Test sound',
+                            'onClick' => 'VISU_PostNotificationEx($test_tile_instID, "' . $this->Translate('Test sound') . '", $test_tile_sound, "", $test_tile_sound, 1);',
                         ],
                     ],
                 ],
@@ -542,7 +613,7 @@ class NoticeRule extends IPSModule
         $s .= $this->Translate('Last gone') . ': ' . $presence_last_gone . PHP_EOL;
         $s .= $this->Translate('First come') . ': ' . $presence_first_come . PHP_EOL;
         $s .= PHP_EOL;
-        $s .= $this->Translate('Targets') . ': ' . implode(', ', $targets) . PHP_EOL;
+        $s .= $this->Translate('Targets') . ': ' . (is_array($targets) ? implode(', ', $targets) : '-') . PHP_EOL;
         $this->PopupMessage($s);
     }
 
@@ -565,6 +636,11 @@ class NoticeRule extends IPSModule
         $default_script_signal_notice = $this->ReadPropertyString('default_script_signal_notice');
         $default_script_signal_warn = $this->ReadPropertyString('default_script_signal_warn');
         $default_script_signal_alert = $this->ReadPropertyString('default_script_signal_alert');
+
+        $default_tilevisu_sound_info = $this->ReadPropertyString('default_tilevisu_sound_info');
+        $default_tilevisu_sound_notice = $this->ReadPropertyString('default_tilevisu_sound_notice');
+        $default_tilevisu_sound_warn = $this->ReadPropertyString('default_tilevisu_sound_warn');
+        $default_tilevisu_sound_alert = $this->ReadPropertyString('default_tilevisu_sound_alert');
 
         $recipients = json_decode($this->ReadPropertyString('recipients'), true);
 
@@ -605,7 +681,10 @@ class NoticeRule extends IPSModule
                     $e_params = false;
                     if ($recipients != false) {
                         foreach ($recipients as $recipient) {
-                            @$e_params = json_decode($recipient['params'], true);
+                            if ($recipient['target'] != $target || $this->GetArrayElem($recipient, 'inactive', false)) {
+                                continue;
+                            }
+                            $e_params = @json_decode((string) $this->GetArrayElem($recipient, 'params', ''), true);
                             break;
                         }
                     }
@@ -670,11 +749,36 @@ class NoticeRule extends IPSModule
                                 $l_params['signal'] = $signal;
                             }
                             break;
+                        case self::$MODE_TILEVISU:
+                            $sound = '';
+                            switch ($severity) {
+                                case self::$SEVERITY_INFO:
+                                    $sound = $default_tilevisu_sound_info;
+                                    break;
+                                case self::$SEVERITY_NOTICE:
+                                    $sound = $default_tilevisu_sound_notice;
+                                    break;
+                                case self::$SEVERITY_WARN:
+                                    $sound = $default_tilevisu_sound_warn;
+                                    break;
+                                case self::$SEVERITY_ALERT:
+                                    $sound = $default_tilevisu_sound_alert;
+                                    break;
+                                default:
+                                    break;
+                            }
+                            if ($sound != '') {
+                                $l_params['sound'] = $sound;
+                            }
+                            break;
                     }
 
                     $l_params['ruleID'] = $this->InstanceID;
 
                     $r = Notice_Deliver($noticeBase, $target, $message, $l_params);
+                    if ($r != false) {
+                        $result = true;
+                    }
                 }
 
                 if (isset($params['log_additionally'])) {
@@ -710,7 +814,10 @@ class NoticeRule extends IPSModule
             return false;
         }
 
-        $recipients = json_decode($this->ReadPropertyString('recipients'), true);
+        $recipients = @json_decode($this->ReadPropertyString('recipients'), true);
+        if (is_array($recipients) == false) {
+            $recipients = [];
+        }
         $this->SendDebug(__FUNCTION__, 'recipients=' . print_r($recipients, true), 0);
 
         $presence = $this->GetPresence();

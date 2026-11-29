@@ -10,11 +10,11 @@
     "       'caption' => 'Value',",
     "       'options' => [",
     "           [",
-    "               'caption' => 'False',",
+    "               'caption' => GetValueFormattedEx($_IPS['TARGET'], false),",
     "               'value' => false,",
     "           ],",
     "           [",
-    "               'caption' => 'True',",
+    "               'caption' => GetValueFormattedEx($_IPS['TARGET'], true),",
     "               'value' => true,",
     "           ],",
     "       ],",
@@ -86,16 +86,16 @@
       "Value": "Wert",
       "True": "True",
       "False": "False",
-      "Switch to {VALUE, profile}": "Schalte auf {VALUE, profile}",
+      "Switch to {VALUE, valueFormatted}": "Schalte auf {VALUE, valueFormatted}",
       "Switch the target variable to the defined value with log": "Schalte die Zielvariable auf den definierten Wert mit Protokoll",
       "Notice base": "Mitteilungs-Basis",
       "Log in case of success": "Log im Erfolgsfall",
       "Log in case of failure": "Log im Fehlerfall",
       "{NAME} ({LOCATION1}) set to {VALUE}": "{NAME} ({LOCATION1}) wurde auf {VALUE} gesetzt",
-      "Failure: unable to set {NAME} ({LOCATION1}) to {VALUE}": "Failure: {NAME} ({LOCATION1}) kann nicht auf {VALUE} gesetzt werden"
+      "Failure: unable to set {NAME} ({LOCATION1}) to {VALUE}": "Fehler: {NAME} ({LOCATION1}) kann nicht auf {VALUE} gesetzt werden"
     }
   },
-  "format": "Switch to {VALUE, profile}",
+  "format": "Switch to {VALUE, valueFormatted}",
   "category": "switch",
   "description": "Switch the target variable to the defined value with log"
 }

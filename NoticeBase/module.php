@@ -56,6 +56,13 @@ class NoticeBase extends IPSModule
         $this->RegisterPropertyString('default_script_signal_alert', '');
         $this->RegisterPropertyString('script_defaults', '');
 
+        // MODE_TILEVISU
+        $this->RegisterPropertyString('default_tilevisu_sound_info', '');
+        $this->RegisterPropertyString('default_tilevisu_sound_notice', '');
+        $this->RegisterPropertyString('default_tilevisu_sound_warn', '');
+        $this->RegisterPropertyString('default_tilevisu_sound_alert', '');
+        $this->RegisterPropertyString('tilevisu_defaults', '');
+
         // Logging
         $this->RegisterPropertyInteger('logger_scriptID', 0);
         $this->RegisterPropertyInteger('max_age', 90);
@@ -128,6 +135,15 @@ class NoticeBase extends IPSModule
             if ($j == false) {
                 $this->SendDebug(__FUNCTION__, '"script_defaults" has no json-coded content "' . $s . '"', 0);
                 $field = $this->Translate('Script defaults');
+                $r[] = $this->TranslateFormat('Field "{$field}" must be json-coded', ['{$field}' => $field]);
+            }
+        }
+        $s = $this->ReadPropertyString('tilevisu_defaults');
+        if ($s != false) {
+            @$j = json_decode($s, true);
+            if ($j == false) {
+                $this->SendDebug(__FUNCTION__, '"tilevisu_defaults" has no json-coded content "' . $s . '"', 0);
+                $field = $this->Translate('Tile visualisation defaults');
                 $r[] = $this->TranslateFormat('Field "{$field}" must be json-coded', ['{$field}' => $field]);
             }
         }
@@ -205,6 +221,10 @@ class NoticeBase extends IPSModule
                 if (IPS_InstanceExists($oid)) {
                     $this->RegisterReference($oid);
                 }
+                $oid = $this->GetArrayElem($user, 'tilevisu_instID', 0);
+                if (IPS_InstanceExists($oid)) {
+                    $this->RegisterReference($oid);
+                }
             }
         }
 
@@ -274,7 +294,7 @@ class NoticeBase extends IPSModule
 
         foreach ($objList as $obj) {
             $ident = $obj['ObjectIdent'];
-            if (!in_array($ident, $identList)) {
+            if (in_array($ident, $identList) == false) {
                 $this->SendDebug(__FUNCTION__, 'unregister variable: ident=' . $ident, 0);
                 $this->UnregisterVariable($ident);
             }
@@ -367,6 +387,56 @@ class NoticeBase extends IPSModule
                         [
                             'type'    => 'ValidationTextBox',
                             'name'    => 'webfront_defaults',
+                            'caption' => 'Other defaults',
+                            'width'   => '800px',
+                        ],
+                    ],
+                ],
+                [
+                    'type'      => 'ExpansionPanel',
+                    'caption'   => 'Tile visualisation',
+                    'expanded'  => false,
+                    'items'     => [
+                        [
+                            'type'    => 'RowLayout',
+                            'items'   => [
+                                [
+                                    'type'    => 'Label',
+                                    'caption' => 'Default sounds',
+                                ],
+                                [
+                                    'type'     => 'Select',
+                                    'options'  => $this->TileVisuSounds(),
+                                    'name'     => 'default_tilevisu_sound_info',
+                                    'caption'  => 'Information',
+                                    'width'    => '200px',
+                                ],
+                                [
+                                    'type'     => 'Select',
+                                    'options'  => $this->TileVisuSounds(),
+                                    'name'     => 'default_tilevisu_sound_notice',
+                                    'caption'  => 'Notice',
+                                    'width'    => '200px',
+                                ],
+                                [
+                                    'type'     => 'Select',
+                                    'options'  => $this->TileVisuSounds(),
+                                    'name'     => 'default_tilevisu_sound_warn',
+                                    'caption'  => 'Warning',
+                                    'width'    => '200px',
+                                ],
+                                [
+                                    'type'     => 'Select',
+                                    'options'  => $this->TileVisuSounds(),
+                                    'name'     => 'default_tilevisu_sound_alert',
+                                    'caption'  => 'Alert',
+                                    'width'    => '200px',
+                                ],
+                            ]
+                        ],
+                        [
+                            'type'    => 'ValidationTextBox',
+                            'name'    => 'tilevisu_defaults',
                             'caption' => 'Other defaults',
                             'width'   => '800px',
                         ],
@@ -469,7 +539,7 @@ class NoticeBase extends IPSModule
             'caption' => 'Initial',
             'name'    => 'id',
             'add'     => '',
-            'width'   => '150px',
+            'width'   => '100px',
             'edit'    => [
                 'type'     => 'ValidationTextBox',
                 'validate' => '^[0-9A-Za-z]+$',
@@ -487,11 +557,21 @@ class NoticeBase extends IPSModule
         $columns[] = [
             'caption' => 'Webfront',
             'name'    => 'webfront_instID',
-            'width'   => '200px',
+            'width'   => '150px',
             'add'     => 0,
             'edit'    => [
                 'type'     => 'SelectModule',
                 'moduleID' => '{3565B1F2-8F7B-4311-A4B6-1BF1D868F39E}',
+            ],
+        ];
+        $columns[] = [
+            'caption' => 'Tile visualisation',
+            'name'    => 'tilevisu_instID',
+            'width'   => '150px',
+            'add'     => 0,
+            'edit'    => [
+                'type'     => 'SelectModule',
+                'moduleID' => '{B5B875BB-9B76-45FD-4E67-2607E45B3AC4}',
             ],
         ];
         $mail_instID = $this->ReadPropertyInteger('mail_instID');
@@ -503,7 +583,7 @@ class NoticeBase extends IPSModule
                 'add'     => '',
                 'edit'    => [
                     'type'     => 'ValidationTextBox',
-                    'validate' => '^$|^[a-zA-z0-9.-]+\@[a-zA-z0-9.-]+.[a-zA-Z]+.$',
+                    'validate' => '^$|^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$',
                 ],
             ];
         }
@@ -525,7 +605,7 @@ class NoticeBase extends IPSModule
             $columns[] = [
                 'caption' => 'Script params',
                 'name'    => 'script_params',
-                'width'   => '200px',
+                'width'   => '150px',
                 'add'     => '',
                 'edit'    => [
                     'type'    => 'ValidationTextBox',
@@ -536,7 +616,7 @@ class NoticeBase extends IPSModule
             'caption' => 'inactive',
             'name'    => 'inactive',
             'add'     => false,
-            'width'   => '100px',
+            'width'   => '70px',
             'edit'    => [
                 'type' => 'CheckBox',
             ],
@@ -799,18 +879,40 @@ class NoticeBase extends IPSModule
                             'type'     => 'SelectModule',
                             'moduleID' => '{3565B1F2-8F7B-4311-A4B6-1BF1D868F39E}',
                             'caption'  => 'Webfront',
-                            'name'     => 'instID',
+                            'name'     => 'test_wf_instID',
                         ],
                         [
                             'type'     => 'Select',
                             'options'  => $this->WebfrontSounds(),
-                            'name'     => 'sound',
+                            'name'     => 'test_wf_sound',
                             'caption'  => 'Sound',
                         ],
                         [
                             'type'    => 'Button',
                             'caption' => 'Test sound',
-                            'onClick' => 'WFC_PushNotification($instID, "' . $this->Translate('Test sound') . '", $sound, $sound, 0);',
+                            'onClick' => 'WFC_PushNotification($test_wf_instID, "' . $this->Translate('Test sound') . '", $test_wf_sound, $test_wf_sound, 0);',
+                        ],
+                    ],
+                ],
+                [
+                    'type'    => 'RowLayout',
+                    'items'   => [
+                        [
+                            'type'     => 'SelectModule',
+                            'moduleID' => '{B5B875BB-9B76-45FD-4E67-2607E45B3AC4}',
+                            'caption'  => 'Tile visualisation',
+                            'name'     => 'test_tile_instID',
+                        ],
+                        [
+                            'type'     => 'Select',
+                            'options'  => $this->TileVisuSounds(),
+                            'name'     => 'test_tile_sound',
+                            'caption'  => 'Sound',
+                        ],
+                        [
+                            'type'    => 'Button',
+                            'caption' => 'Test sound',
+                            'onClick' => 'VISU_PostNotificationEx($test_tile_instID, "' . $this->Translate('Test sound') . '", $test_tile_sound, "", $test_tile_sound, 1);',
                         ],
                     ],
                 ],
@@ -974,22 +1076,22 @@ class NoticeBase extends IPSModule
 
         $webfront_instID = $user['webfront_instID'];
         if ($webfront_instID == 0) {
-            $this->SendDebug(__FUNCTION__, 'no WF-instance given', 0);
+            $this->SendDebug(__FUNCTION__, 'no Webfront instance given', 0);
             return false;
         }
         @$inst = IPS_GetInstance($webfront_instID);
         if ($inst == false) {
-            $this->SendDebug(__FUNCTION__, 'WF-instance ' . $webfront_instID . ' is invalid', 0);
+            $this->SendDebug(__FUNCTION__, 'Webfront instance ' . $webfront_instID . ' is invalid', 0);
             return false;
         }
         $status = $inst['InstanceStatus'];
         if ($status != IS_ACTIVE) {
-            $this->SendDebug(__FUNCTION__, 'WF-instance ' . $webfront_instID . ' is not active (status=' . $status . ')', 0);
+            $this->SendDebug(__FUNCTION__, 'Webfront instance ' . $webfront_instID . ' is not active (status=' . $status . ')', 0);
             return false;
         }
         $moduleID = $inst['ModuleInfo']['ModuleID'];
         if ($moduleID != '{3565B1F2-8F7B-4311-A4B6-1BF1D868F39E}') {
-            $this->SendDebug(__FUNCTION__, 'WF-instance ' . $webfront_instID . ' has wrong GUID ' . $moduleID, 0);
+            $this->SendDebug(__FUNCTION__, 'Webfront instance ' . $webfront_instID . ' has wrong GUID ' . $moduleID, 0);
             return false;
         }
 
@@ -1284,7 +1386,7 @@ class NoticeBase extends IPSModule
             $script_defaults = [];
         }
 
-        $script_params = json_decode($user['script_params'], true);
+        $script_params = @json_decode((string) $this->GetArrayElem($user, 'script_params', ''), true);
         if ($script_params == false) {
             $script_params = [];
         }
@@ -1342,7 +1444,120 @@ class NoticeBase extends IPSModule
             }
             $this->AddModuleActivity($s);
 
-            $s = $this->TranslateFormat('Notify {$target} failed', ['{$target}' => $this->TargetEncode($user_id, 'failed')]);
+            $s = $this->TranslateFormat('Notify {$target} failed', ['{$target}' => $this->TargetEncode($user_id, 'script')]);
+            $this->Log($s, 'warn', []);
+        }
+
+        return $r;
+    }
+
+    private function DeliverTileVisu(string $user_id, string $message, array $params)
+    {
+        $this->SendDebug(__FUNCTION__, 'user_id=' . $user_id . ', message=' . $message . ', params=' . print_r($params, true), 0);
+
+        $default_tilevisu_sound_info = $this->ReadPropertyString('default_tilevisu_sound_info');
+        $default_tilevisu_sound_notice = $this->ReadPropertyString('default_tilevisu_sound_notice');
+        $default_tilevisu_sound_warn = $this->ReadPropertyString('default_tilevisu_sound_warn');
+        $default_tilevisu_sound_alert = $this->ReadPropertyString('default_tilevisu_sound_alert');
+
+        $user = $this->GetUser($user_id);
+        if ($user == false) {
+            $this->SendDebug(__FUNCTION__, 'unknown user "' . $user_id . '"', 0);
+            return false;
+        }
+        if ($user['inactive']) {
+            $this->SendDebug(__FUNCTION__, 'user "' . $user_id . '" is inactive', 0);
+            return false;
+        }
+
+        $tilevisu_instID = $user['tilevisu_instID'];
+        if ($tilevisu_instID == 0) {
+            $this->SendDebug(__FUNCTION__, 'no Tile visu instance given', 0);
+            return false;
+        }
+        @$inst = IPS_GetInstance($tilevisu_instID);
+        if ($inst == false) {
+            $this->SendDebug(__FUNCTION__, 'Tile visu instance ' . $tilevisu_instID . ' is invalid', 0);
+            return false;
+        }
+        $status = $inst['InstanceStatus'];
+        if ($status != IS_ACTIVE) {
+            $this->SendDebug(__FUNCTION__, 'Tile visu instance ' . $tilevisu_instID . ' is not active (status=' . $status . ')', 0);
+            return false;
+        }
+        $moduleID = $inst['ModuleInfo']['ModuleID'];
+        if ($moduleID != '{B5B875BB-9B76-45FD-4E67-2607E45B3AC4}') {
+            $this->SendDebug(__FUNCTION__, 'Tile visu instance ' . $tilevisu_instID . ' has wrong GUID ' . $moduleID, 0);
+            return false;
+        }
+        if (function_exists('VISU_PostNotificationEx') == false) {
+            $this->SendDebug(__FUNCTION__, 'VISU_PostNotificationEx() is not available (requires IP-Symcon 7.0)', 0);
+            return false;
+        }
+
+        $tilevisu_defaults = json_decode($this->ReadPropertyString('tilevisu_defaults'), true);
+        if ($tilevisu_defaults == false) {
+            $tilevisu_defaults = [];
+        }
+        if (is_array($params) == false) {
+            $params = json_decode($params, true);
+        }
+        if ($params == false) {
+            $params = [];
+        }
+        $params = array_merge($tilevisu_defaults, $params);
+
+        $message = $this->GetArrayElem($params, 'message', $message);
+        $subject = $this->GetArrayElem($params, 'subject', '');
+        if ($message == '' && $subject != '') {
+            $message = $subject;
+            $subject = '';
+        }
+        $subject = $this->TruncateUtf8($subject, 32);
+        $message = $this->TruncateUtf8($message, 256);
+        $sound = $this->GetArrayElem($params, 'sound', '');
+        if ($sound == '') {
+            $severity = $this->GetArrayElem($params, 'severity', self::$SEVERITY_UNKNOWN);
+            switch ($severity) {
+                case self::$SEVERITY_INFO:
+                    $sound = $default_tilevisu_sound_info;
+                    break;
+                case self::$SEVERITY_NOTICE:
+                    $sound = $default_tilevisu_sound_notice;
+                    break;
+                case self::$SEVERITY_WARN:
+                    $sound = $default_tilevisu_sound_warn;
+                    break;
+                case self::$SEVERITY_ALERT:
+                    $sound = $default_tilevisu_sound_alert;
+                    break;
+                default:
+                    break;
+            }
+            $this->SendDebug(__FUNCTION__, 'severity=' . $severity . ', sound=' . $sound, 0);
+        }
+        $targetID = $this->GetArrayElem($params, 'TargetID', 1);
+        @$r = VISU_PostNotificationEx($tilevisu_instID, $subject, $message, '', $sound, $targetID);
+        $this->SendDebug(__FUNCTION__, 'VISU_PostNotificationEx(' . $tilevisu_instID . ', "' . $subject . '", "' . $message . '", ""; "' . $sound . '", ' . $targetID . ') ' . ($r ? 'succeed' : 'failed'), 0);
+
+        $chainS = $this->PrintCallChain(false);
+        if ($r) {
+            $s = 'push message @' . $user_id . '(' . IPS_GetName($tilevisu_instID) . ') "' . $message . '" succeed (' . $chainS . ')';
+            if ($this->ReadPropertyInteger('activity_loglevel') >= self::$LOGLEVEL_MESSAGE) {
+                $this->LogMessage($s, KL_MESSAGE);
+            }
+            $this->AddModuleActivity($s);
+
+            $s = $this->TranslateFormat('Notify {$target} succeed', ['{$target}' => $this->TargetEncode($user_id, 'tile')]);
+            $this->Log($s, 'debug', []);
+        } else {
+            $s = 'push message @' . $user_id . '(' . IPS_GetName($tilevisu_instID) . ') "' . $message . '" failed (' . $chainS . ')';
+            if ($this->ReadPropertyInteger('activity_loglevel') >= self::$LOGLEVEL_NOTIFY) {
+                $this->LogMessage($s, KL_NOTIFY);
+            }
+            $this->AddModuleActivity($s);
+
+            $s = $this->TranslateFormat('Notify {$target} failed', ['{$target}' => $this->TargetEncode($user_id, 'tile')]);
             $this->Log($s, 'warn', []);
         }
 
@@ -1371,6 +1586,9 @@ class NoticeBase extends IPSModule
             case self::$MODE_SCRIPT:
                 $res = $this->DeliverScript($user_id, $message, $params);
                 break;
+            case self::$MODE_TILEVISU:
+                $res = $this->DeliverTileVisu($user_id, $message, $params);
+                break;
             default:
                 $res = false;
                 $this->SendDebug(__FUNCTION__, 'unknown mode "' . $r['mode'] . '"', 0);
@@ -1394,6 +1612,13 @@ class NoticeBase extends IPSModule
             foreach ($users as $user) {
                 if ($user['inactive']) {
                     continue;
+                }
+                $tilevisu_instID = $this->GetArrayElem($user, 'tilevisu_instID', 0);
+                if (IPS_InstanceExists($tilevisu_instID)) {
+                    $targets[] = [
+                        'user' => $user,
+                        'mode' => self::$MODE_TILEVISU
+                    ];
                 }
                 $webfront_instID = $this->GetArrayElem($user, 'webfront_instID', 0);
                 if (IPS_InstanceExists($webfront_instID)) {
@@ -1507,17 +1732,18 @@ class NoticeBase extends IPSModule
 
         $new_notices = [];
         $s = $this->GetMediaContent('Data');
-        $old_data = json_decode((string) $s, true);
-        $old_notices = isset($old_data['notices']) ? $old_data['notices'] : [];
-        $counter = isset($old_data['counter']) ? $old_data['counter'] : 1;
-        if ($old_notices != '') {
-            foreach ($old_notices as $old_notice) {
-                if ($old_notice['tstamp'] < $ref_ts) {
-                    $this->SendDebug(__FUNCTION__, 'delete notice from ' . date('d.m.Y H:i:s', $old_notice['tstamp']), 0);
-                    continue;
-                }
-                $new_notices[] = $old_notice;
+        $old_data = @json_decode((string) $s, true);
+        if (is_array($old_data) == false) {
+            $old_data = [];
+        }
+        $old_notices = (array) ($old_data['notices'] ?? []);
+        $counter = $old_data['counter'] ?? 1;
+        foreach ($old_notices as $old_notice) {
+            if ($old_notice['tstamp'] < $ref_ts) {
+                $this->SendDebug(__FUNCTION__, 'delete notice from ' . date('d.m.Y H:i:s', $old_notice['tstamp']), 0);
+                continue;
             }
+            $new_notices[] = $old_notice;
         }
         $new_notice = [
             'id'          => $counter++,
@@ -1569,8 +1795,8 @@ class NoticeBase extends IPSModule
 
         if ($notices == false) {
             $s = $this->GetMediaContent('Data');
-            $data = json_decode((string) $s, true);
-            $notices = isset($data['notices']) ? $data['notices'] : [];
+            $data = @json_decode((string) $s, true);
+            $notices = is_array($data) ? (array) ($data['notices'] ?? []) : [];
         }
         $this->SendDebug(__FUNCTION__, 'notices=' . print_r($notices, true), 0);
 
@@ -1584,7 +1810,7 @@ class NoticeBase extends IPSModule
         $html .= 'body { margin: 1; padding: 0; font-family: "Open Sans", sans-serif; font-size: 20px; }' . PHP_EOL;
         $html .= 'table { border-collapse: collapse; border: 0px solid; margin: 0.5em;}' . PHP_EOL;
         $html .= 'th, td { padding: 1; }' . PHP_EOL;
-        $html .= 'thead, tdata { text-align: left; }' . PHP_EOL;
+        $html .= 'thead, tbody { text-align: left; }' . PHP_EOL;
         $html .= '#spalte_zeitpunkt { width: 125px; }' . PHP_EOL;
         $html .= '#spalte_message { }' . PHP_EOL;
         $html .= '</style>' . PHP_EOL;
@@ -1659,7 +1885,7 @@ class NoticeBase extends IPSModule
                 }
             }
 
-            if (!$b) {
+            if ($b == false) {
                 $html .= '<table>' . PHP_EOL;
                 $html .= '<colgroup><col id="spalte_zeitpunkt"></colgroup>' . PHP_EOL;
                 $html .= '<colgroup><col id="spalte_message"></colgroup>' . PHP_EOL;
@@ -1670,7 +1896,7 @@ class NoticeBase extends IPSModule
                 $html .= '<th>Nachricht</th>' . PHP_EOL;
                 $html .= '</tr>' . PHP_EOL;
                 $html .= '</thead>' . PHP_EOL;
-                $html .= '<tdata>' . PHP_EOL;
+                $html .= '<tbody>' . PHP_EOL;
                 $b = true;
             }
 
@@ -1684,7 +1910,7 @@ class NoticeBase extends IPSModule
         }
 
         if ($b) {
-            $html .= '</tdata>' . PHP_EOL;
+            $html .= '</tbody>' . PHP_EOL;
             $html .= '</table>' . PHP_EOL;
         } else {
             $html .= '<center>keine Mitteilungen</center><br>' . PHP_EOL;

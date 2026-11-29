@@ -20,9 +20,11 @@
 
 In dem Modul geht es darum, Mitteilungen von Benutzern in Abhängigkeit von den Anwesenheit der Benutzer zu steuern.
 
-Es werden 4 Wege der Mitteilung unterstützt
+Es werden 5 Wege der Mitteilung unterstützt
 - Push-Nachricht via WebFront<br>
 setzt ein oder mehrere Webfront-Instanzen voraus, die mit Endgeräten gekoppelt sind
+- Push-Nachricht via Kachel-Visualisierung<br>
+setzt ein oder mehrere Instanzen der Kachel-Visualisierung voraus, die mit Endgeräten gekoppelt sind (ab IP-Symcon 7.0)
 - E-Mail<br>
 setzt ein eingerichtetes Symcon-Modul **SMTP** voraus
 - SMS<br>
@@ -109,7 +111,8 @@ Ein laufendes Ereignis wird standardmässig durch erneuten Aufruf nicht wieder a
 
 ## 2. Voraussetzungen
 
-- IP-Symcon ab Version 6.0
+- IP-Symcon ab Version 6.2
+- für Mitteilungen über die Kachel-Visualisierung: IP-Symcon ab Version 7.0
 
 ## 3. Installation
 
@@ -193,6 +196,10 @@ Alle diese Aktionen haben folgende Zusatzfunktion
 |   Standardwert für Signaltöne         | string  |              | Töne des Webfront |
 |   sonstige Standardeinstellungen      | string  |              | json-kodierte Attribute (siehe _Params_) |
 |                                       |         |              | |
+| Basiskonfiguration / Kachel-Visualisierung |    |              | |
+|   Standardwert für Signaltöne         | string  |              | Töne der Kachel-Visualisierung |
+|   sonstige Standardeinstellungen      | string  |              | json-kodierte Attribute (siehe _Params_) |
+|                                       |         |              | |
 | Basiskonfiguration / E-Mail           |         |              | |
 |   SMTP-Instanz                        | integer | 0            | Instanz des Moduls **SMTP** |
 |   sonstige Standardeinstellungen      | string  |              | json-kodierte Attribute (siehe _Params_) |
@@ -210,6 +217,7 @@ Alle diese Aktionen haben folgende Zusatzfunktion
 |   Kürzel                              | string  |              | interne Bezeichnung **nicht ändern** |
 |   Bezeichnung                         | string  |              | |
 |   Webfront                            | integer | 0            | ID der Webfront-Instanz |
+|   Kachel-Visualisierung               | integer | 0            | ID der Instanz der Kachel-Visualisierung |
 |   Mail-Adresse                        | string  |              | Mail-Adresse |
 |   SMS Telefonnummer                   | string  |              | Telefonnummer für SMS |
 |   Skript-Parameter                    | string  |              | json-kodierte Attribute (siehe _Params_) |
@@ -232,6 +240,13 @@ Es gibt folgende spezielle Logik:
 - ist _Message_ leer und _Subject_ angegeben, wird _Subject_ in _Message_ übertragen und _Subject_ wird geleert - Grund: *WFC_PushNotification* erwartet _Message_, _Subject_ ist optional
 - _Subject_ wird auf 32 Zeichen gekürzt (Vorgabe von *WFC_PushNotification*)
 
+* Basiskonfiguration / Kachel-Visualisierung<br>
+Es gibt folgende spezielle Logik:
+- ein in dem Argument _Params_ der Funktion _Notice_TriggerRule_ übergebener bzw. aus den Standardeinstellungen gewonnener Eintrag _TargetID_ wird *VISU_PostNotificationEx* übergeben; das Objekt muss in der jeweiligen Kachel-Visualisierung verfügbar sein. Ohne Angabe wird _1_ (= kein Objekt) verwendet.<br>
+Da Webfront und Kachel-Visualisierung in der Regel unterschiedliche Objekte enthalten, sollte _TargetID_ nicht global, sondern in den _Params_ des jeweiligen Empfängers der _NoticeRule_ angegeben werden.
+- ist _Message_ leer und _Subject_ angegeben, wird _Subject_ in _Message_ übertragen und _Subject_ wird geleert
+- _Subject_ wird auf 32 Zeichen, _Message_ auf 256 Zeichen gekürzt (Vorgabe von *VISU_PostNotificationEx*)
+
 * Basiskonfiguration / SMS<br>
 Es gibt folgende spezielle Logik:
 - ist _Message_ nicht angegeben, wird _Subject_ verwendet (es gibt bei SMS kein getrennten Betreff)
@@ -250,7 +265,7 @@ alle Argumente werden über *_IPS* weitergegeben
     | subject            | string  | Betreff |
     | severity           | integer | Schweregrad |
     | signal             | string  | Signalisierung (Skript) |
-    | sound              | string  | Signaltöne (Webfront) |
+    | sound              | string  | Signaltöne (Webfront, Kachel-Visualisierung) |
 
   * zusätzlich bei dem Aufruf aus _NoticeEvent_
 
@@ -288,6 +303,9 @@ alle Argumente werden über *_IPS* weitergegeben
 |                                       |         |              | |
 |   Webfront                            |         |              | |
 |     Standardwert für Signaltöne       | string  |              | Töne des Webfront |
+|                                       |         |              | |
+|   Kachel-Visualisierung               |         |              | |
+|     Standardwert für Signaltöne       | string  |              | Töne der Kachel-Visualisierung |
 |                                       |         |              | |
 |   Skript                              |         |              | |
 |     Standardwert für Signalisierungen | string  |              | Kodierung von Signalisierungen |
@@ -430,154 +448,4 @@ GUIDs
 
 ## 7. Versions-Historie
 
-- 1.15 @ 09.05.2026 11:36
-  - Fix: Änderung von deprecated php code
-  - update submodule CommonStubs
-
-- 1.14 @ 28.03.2026 09:48
-  - Fix: Meldung der Wiederherstellung nur, wenn eine Erstmeldung erfolgt ist (relevant z.B. wenn während einer möglichen initialen Wartezeit das auslösende Problem behoben wurde)
-  - Fix: Anpassung für IPS 9
-  - update submodule CommonStubs
-
-- 1.13 @ 01.11.2024 12:16
-  - Fix: fehlende Wiederherstellung-Meldung bei Event ohne definierte Wiederholung
-  - update submodule CommonStubs
-
-- 1.12 @ 29.02.2024 10:44
-  - Fix: leere Liste der Mitteilunegn verursachte Fehler bei der Erzeugung der HTML-Box "Mitteilungen"
-  - update submodule CommonStubs
-
-- 1.11 @ 29.01.2024 11:16
-  - Änderung: Medien-Objekte haben zur eindeutigen Identifizierung jetzt ebenfalls ein Ident
-  - update submodule CommonStubs
-
-- 1.10 @ 31.12.2023 16:15
-  - Fix: unter Umständen wurde das Meldeereignis nicht deaktiviert, obwohl die Auslösebedingung nicht (mehr) erfüllt war
-
-- 1.9 @ 03.11.2023 11:06
-  - Neu: Ermittlung von Speicherbedarf und Laufzeit (aktuell und für 31 Tage) und Anzeige im Panel "Information"
-  - update submodule CommonStubs
-
-- 1.8 @ 04.07.2023 14:44
-  - Fix: Anpassung der Spaltenbreite der Tabellen
-  - Fix: Schreibfehler korrigiert
-  - Vorbereitung auf IPS 7 / PHP 8.2
-  - update submodule CommonStubs
-    - Absicherung bei Zugriff auf Objekte und Inhalte
-
-- 1.7.1 @ 11.03.2023 14:47
-  - Fix: Initialisierungsfehler in der Instanz-Konfiguration, wenn es nicht genau eine NoticeBase gibt
-  - Fix: Typo im README korrigiert
-
-- 1.7 @ 19.10.2022 09:48
-  - Neu: einige Standard-Aktionen zum Setzen von Variablen dupliziert und mit Logging versehen
-
-- 1.6.2 @ 11.10.2022 08:28
-  - update submodule CommonStubs
-
-- 1.6.1 @ 07.10.2022 13:59
-  - update submodule CommonStubs
-    Fix: Update-Prüfung wieder funktionsfähig
-
-- 1.6 @ 31.08.2022 09:13
-  - Verbesserung: Referenzen setzen für den Inhalt des Scriptes in "NoticeEvent"
-  - update submodule CommonStubs
-
-- 1.5.2 @ 27.08.2022 16:50
-  - Fix: bessere Prüfung auf vorhandenen Event-Bedingung
-
-- 1.5.1 @ 19.08.2022 10:57
-  - Ausgabe der Benutzer war z.T. in Großschreibung
-  - update submodule CommonStubs
-
-- 1.5 @ 05.07.2022 10:00
-  - Verbesserung: IPS-Status wird nur noch gesetzt, wenn er sich ändert
-  - Übersetzung ergänzt
-
-- 1.4.2 @ 22.06.2022 10:30
-  - Fix: Angabe der Kompatibilität auf 6.2 korrigiert
-
-- 1.4.1 @ 28.05.2022 11:37
-  - update submodule CommonStubs
-    Fix: Ausgabe des nächsten Timer-Zeitpunkts
-
-- 1.4 @ 25.05.2022 16:55
-  - die Modul-Aktivität steht zur vereinfachten Prüfung in einem zusätzlichen Panel zur Verfügung
-  - interne Funktionen sind nun entweder private oder nur noch via IPS_RequestAction() erreichbar
-  - einige Funktionen (GetFormElements, GetFormActions) waren fehlerhafterweise "protected" und nicht "private"
-
-- 1.3.6 @ 18.05.2022 10:23
-  - in Meldungsliste auch mehrzeilige Einträge darstellen
-
-- 1.3.5 @ 17.05.2022 15:38
-  - update submodule CommonStubs
-    Fix: Absicherung gegen fehlende Objekte
-
-- 1.3.4 @ 10.05.2022 15:06
-  - update submodule CommonStubs
-  - SetLocation() -> GetConfiguratorLocation()
-  - weitere Absicherung ungültiger ID's
-
-- 1.3.3 @ 29.04.2022 15:24
-  - Überlagerung von Translate und Aufteilung von locale.json in 3 translation.json (Modul, libs und CommonStubs)
-
-- 1.3.2 @ 26.04.2022 12:22
-  - Korrektur: self::$IS_DEACTIVATED wieder IS_INACTIVE
-
-- 1.3.1 @ 24.04.2022 10:32
-  - Übersetzung vervollständigt
-
-- 1.3 @ 21.04.2022 09:27
-  - Implememtierung einer Update-Logik
-  - diverse interne Änderungen
-
-- 1.2.3 @ 16.04.2022 10:25
-  - Übergabe zusätzlicher Variablen an das Ereignis-Script
-  - Instanz-Debug etwas ergänzt
-
-- 1.2.2 @ 13.04.2022 15:13
-  - potentieller Namenskonflikt behoben (trait CommonStubs)
-
-- 1.2.1 @ 12.04.2022 18:05
-  - Ausgabe der Instanz-Timer unter "Referenzen"
-  - Steuerung der zusätzlichen Protokollierung aus dem Event-Script (siehe 'log_additionally')
-
-- 1.2 @ 04.04.2022 11:14
-  - Script des Mitteilungs-Ereignisses: Möglichkeit, die Mitteilung zusätzlich zu protokollieren (übersteuert die Einstellung in der Regel)
-
-- 1.1.1 @ 29.03.2022 13:47
-  - Korrektur zu 1.1 (WFC_PushNotification war fehlerhafterweise zu WFC_PushNotice geworden)
-  - Korrektur im README.md
-
-- 1.1 @ 28.03.2022 10:31
-  - Aufgrund von Namenskonflikten: Notification -> Notice
-
-- 1.0.8 @ 17.03.2022 17:53
-  - Ausgabe der Aufruf-Historie (CallChain)
-
-- 1.0.7 @ 03.03.2022 14:02
-  - Absicherung $action.restrictions.moduleID
-  - Anzeige referenzierter Statusvariablen
-
-- 1.0.6 @ 03.03.2022 10:08
-  - Fix in CommonStubs
-
-- 1.0.5 @ 01.03.2022 21:53
-  - Anzeige der Referenzen der Instanz
-  - Default von 'max_repetitions' ist nun 0
-
-- 1.0.4 @ 28.02.2022 16:18
-  - Action createLogEntry gibt es in allen drei Modulen
-
-- 1.0.3 @ 28.02.2022 10:02
-  - teilweise (Webfront, Log) wird, wenn "message" nicht angegeben ist, stattdessen "subject" verwendet
-
-- 1.0.2 @ 27.02.2022 11:27
-  - LogMessages überarbeitet
-  - Korrekturen
-
-- 1.0.1 @ 26.02.2022 06:52
-  - GetPresence() ist wieder public
-
-- 1.0 @ 25.02.2022 19:32
-  - initiale Version
+Die Versions-Historie ist im [Changelog](CHANGELOG.md) dokumentiert.

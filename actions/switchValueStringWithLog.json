@@ -80,7 +80,7 @@
       "Log in case of success": "Log im Erfolgsfall",
       "Log in case of failure": "Log im Fehlerfall",
       "{NAME} ({LOCATION1}) set to {VALUE}": "{NAME} ({LOCATION1}) wurde auf {VALUE} gesetzt",
-      "Failure: unable to set {NAME} ({LOCATION1}) to {VALUE}": "Failure: {NAME} ({LOCATION1}) kann nicht auf {VALUE} gesetzt werden"
+      "Failure: unable to set {NAME} ({LOCATION1}) to {VALUE}": "Fehler: {NAME} ({LOCATION1}) kann nicht auf {VALUE} gesetzt werden"
     }
   },
   "format": "Switch to \"{VALUE, profile}\"",

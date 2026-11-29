@@ -760,16 +760,8 @@ class NoticeEvent extends IPSModule
         return $s;
     }
 
-    private function Notify(int $repetition, int $started, bool $recovery)
+    private function GetNoticeContent(int $repetition, bool $recovery)
     {
-        $startedS = $started ? date('d.m.Y H:i:s', $started) : '';
-        $this->SendDebug(__FUNCTION__, 'repetition=' . $repetition . ', started=' . $startedS . ', recovery=' . $this->bool2str($recovery), 0);
-
-        $ruleID = $this->ReadPropertyInteger('ruleID');
-        $severity_increase = $this->ReadPropertyBoolean('severity_increase');
-        if ($severity_increase) {
-            $severity = min(self::$SEVERITY_ALERT, $severity + $repetition);
-        }
         if ($recovery) {
             $subject = $this->ReadPropertyString('recovery_subject');
             if ($subject == false) {
@@ -787,7 +779,28 @@ class NoticeEvent extends IPSModule
             $subject = $this->ReadPropertyString('subject');
             $message = $this->ReadPropertyString('message');
             $severity = $this->ReadPropertyInteger('severity');
+            $severity_increase = $this->ReadPropertyBoolean('severity_increase');
+            if ($severity_increase && $severity >= self::$SEVERITY_INFO && $severity <= self::$SEVERITY_ALERT) {
+                $severity = min(self::$SEVERITY_ALERT, $severity + $repetition);
+            }
         }
+        return [
+            'subject'  => $subject,
+            'message'  => $message,
+            'severity' => $severity,
+        ];
+    }
+
+    private function Notify(int $repetition, int $started, bool $recovery)
+    {
+        $startedS = $started ? date('d.m.Y H:i:s', $started) : '';
+        $this->SendDebug(__FUNCTION__, 'repetition=' . $repetition . ', started=' . $startedS . ', recovery=' . $this->bool2str($recovery), 0);
+
+        $ruleID = $this->ReadPropertyInteger('ruleID');
+        $content = $this->GetNoticeContent($repetition, $recovery);
+        $subject = $content['subject'];
+        $message = $content['message'];
+        $severity = $content['severity'];
         $log_additionally = null;
         $script = $this->ReadPropertyString('script');
         if ($script != '') {
@@ -866,23 +879,22 @@ class NoticeEvent extends IPSModule
 
     private function ShowNoticeDetails($params)
     {
-        $jparams = json_decode($params, true);
-        $repetition = isset($jparams['repetition']) ? $jparams['repetition'] : 0;
-        $started = isset($jparams['started']) ? $jparams['started'] : 0;
+        $jparams = @json_decode((string) $params, true);
+        if (is_array($jparams) == false) {
+            $jparams = [];
+        }
+        $repetition = (int) ($jparams['repetition'] ?? 0);
+        $started = (int) ($jparams['started'] ?? 0);
         if ($started == 0) {
             $started = $this->GetValue('EventStarted');
         }
-        $recovery = isset($jparams['recovery']) ? $jparams['recovery'] : false;
+        $recovery = (bool) ($jparams['recovery'] ?? false);
 
         $ruleID = $this->ReadPropertyInteger('ruleID');
-        $severity = $this->ReadPropertyInteger('severity');
-        if ($recovery) {
-            $subject = $this->ReadPropertyString('recovery_subject');
-            $message = $this->ReadPropertyString('recovery_message');
-        } else {
-            $subject = $this->ReadPropertyString('subject');
-            $message = $this->ReadPropertyString('message');
-        }
+        $content = $this->GetNoticeContent($repetition, $recovery);
+        $subject = $content['subject'];
+        $message = $content['message'];
+        $severity = $content['severity'];
         $log_additionally = null;
         $script = $this->ReadPropertyString('script');
         if ($script != '') {

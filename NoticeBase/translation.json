@@ -4,9 +4,14 @@
 			"Notice base": "Mitteilungs-Basis",
 
 			"__function__": "CheckConfiguration",
-			"User \"{$initial}\": field \"{$field}\" must be json-coded": "Benutzer \"{$initial}\": Feld \"{$field}\" muss json-kodiert sein",
+			"User \"{$user_id}\": field \"{$field}\" must be json-coded": "Benutzer \"{$user_id}\": Feld \"{$field}\" muss json-kodiert sein",
 			"Field \"{$field}\" must be json-coded": "Feld \"{$field}\" muss json-kodiert sein",
-			"at minimum one valid persons must be defined": "mindestens eine gültige Personen muss definiert sein",
+			"at minimum one valid users must be defined": "mindestens ein gültiger Benutzer muss definiert sein",
+			"Webfront defaults": "sonstige Standardeinstellungen (Webfront)",
+			"Tile visualisation defaults": "sonstige Standardeinstellungen (Kachel-Visualisierung)",
+			"SMTP defaults": "sonstige Standardeinstellungen (Mail)",
+			"SMS defaults": "sonstige Standardeinstellungen (SMS)",
+			"Script defaults": "sonstige Standardeinstellungen (Skript)",
 			"Initial must be specified": "Kürzel muss angegeben sein",
 
 			"__function__": "CheckUpdate",
@@ -33,6 +38,8 @@
 			"SMS": "SMS",
 			"SMS instance": "SMS-Instanz",
 			"Script": "Skript",
+			"Tile visu": "Kachel-Visu",
+			"Tile visualisation": "Kachel-Visualisierung",
 			"Default sounds": "Standardwert für Signaltöne",
 			"Default signals": "Standardwert für Signalisierungen",
 			"Other defaults": "sonstige Standardeinstellungen",
@@ -55,6 +62,7 @@
 			"__actions__": "",
 			"Rebuild \"Notices\"": "\"Mitteilungen\" neu erzeugen",
 			"Test sound": "Signalton testen",
+			"Sound": "Signalton",
 
 			"__variables__": "",
 			"all absent": "alle abwesend",

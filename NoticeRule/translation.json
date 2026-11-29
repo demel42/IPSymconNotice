@@ -16,6 +16,8 @@
 			"Mail": "Mail",
 			"SMS": "SMS",
 			"Script": "Skript",
+			"Tile visu": "Kachel-Visu",
+			"Tile visualisation": "Kachel-Visualisierung",
 			"Default values": "Standardwerte",
 			"Default value for \"subject\"": "Standardwert für den \"Betreff\"",
 			"Default value for \"severity\"": "Standardwert für den \"Schweregrad\"",
