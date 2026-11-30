@@ -1,8 +1,11 @@
 # Versions-Historie
 
 - 1.16.1 @ 29.11.2026 17:43
+  - interne Änderungen
+    - GitHub-Action (Style-Check) entfernt
   - update submodule CommonStubs
     - Fix: _GetArrayElem()_ liefert den Default, wenn die Daten kein Array sind
+    - GitHub-Action und Submodul .style entfernt
 
 - 1.16 @ 29.11.2026 14:07
   - Neu: Unterstützung der Kachel-Visualisierung
