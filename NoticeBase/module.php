@@ -106,7 +106,7 @@ class NoticeBase extends IPSModule
         if ($s != false) {
             @$j = json_decode($s, true);
             if ($j == false) {
-                $this->SendDebug(__FUNCTION__, '"webfront_defaults" has no json-coded content "' . $s . '"', 0);
+                $this->SendDebug(__FUNCTION__, '"webfront_defaults" has no json-coded content "' . $this->MaskSecrets($s) . '"', 0);
                 $field = $this->Translate('Webfront defaults');
                 $r[] = $this->TranslateFormat('Field "{$field}" must be json-coded', ['{$field}' => $field]);
             }
@@ -115,7 +115,7 @@ class NoticeBase extends IPSModule
         if ($s != false) {
             @$j = json_decode($s, true);
             if ($j == false) {
-                $this->SendDebug(__FUNCTION__, '"mail_defaults" has no json-coded content "' . $s . '"', 0);
+                $this->SendDebug(__FUNCTION__, '"mail_defaults" has no json-coded content "' . $this->MaskSecrets($s) . '"', 0);
                 $field = $this->Translate('SMTP defaults');
                 $r[] = $this->TranslateFormat('Field "{$field}" must be json-coded', ['{$field}' => $field]);
             }
@@ -124,7 +124,7 @@ class NoticeBase extends IPSModule
         if ($s != false) {
             @$j = json_decode($s, true);
             if ($j == false) {
-                $this->SendDebug(__FUNCTION__, '"sms_defaults" has no json-coded content "' . $s . '"', 0);
+                $this->SendDebug(__FUNCTION__, '"sms_defaults" has no json-coded content "' . $this->MaskSecrets($s) . '"', 0);
                 $field = $this->Translate('SMS defaults');
                 $r[] = $this->TranslateFormat('Field "{$field}" must be json-coded', ['{$field}' => $field]);
             }
@@ -133,7 +133,7 @@ class NoticeBase extends IPSModule
         if ($s != false) {
             @$j = json_decode($s, true);
             if ($j == false) {
-                $this->SendDebug(__FUNCTION__, '"script_defaults" has no json-coded content "' . $s . '"', 0);
+                $this->SendDebug(__FUNCTION__, '"script_defaults" has no json-coded content "' . $this->MaskSecrets($s) . '"', 0);
                 $field = $this->Translate('Script defaults');
                 $r[] = $this->TranslateFormat('Field "{$field}" must be json-coded', ['{$field}' => $field]);
             }
@@ -142,7 +142,7 @@ class NoticeBase extends IPSModule
         if ($s != false) {
             @$j = json_decode($s, true);
             if ($j == false) {
-                $this->SendDebug(__FUNCTION__, '"tilevisu_defaults" has no json-coded content "' . $s . '"', 0);
+                $this->SendDebug(__FUNCTION__, '"tilevisu_defaults" has no json-coded content "' . $this->MaskSecrets($s) . '"', 0);
                 $field = $this->Translate('Tile visualisation defaults');
                 $r[] = $this->TranslateFormat('Field "{$field}" must be json-coded', ['{$field}' => $field]);
             }
@@ -161,7 +161,7 @@ class NoticeBase extends IPSModule
                 if ($s != '') {
                     @$j = json_decode($s, true);
                     if ($j == false) {
-                        $this->SendDebug(__FUNCTION__, '"users.script_params" of user ' . $user_id . ' has no json-coded content "' . $s . '"', 0);
+                        $this->SendDebug(__FUNCTION__, '"users.script_params" of user ' . $user_id . ' has no json-coded content "' . $this->MaskSecrets($s) . '"', 0);
                         $field = $this->Translate('Script params');
                         $r[] = $this->TranslateFormat('User "{$user_id}": field "{$field}" must be json-coded', ['{$user_id}' => $user_id, '{$field}' => $field]);
                     }
@@ -919,7 +919,7 @@ class NoticeBase extends IPSModule
             ]
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
+        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
         $formActions[] = $this->GetModuleActivityFormAction();
 
@@ -1057,7 +1057,7 @@ class NoticeBase extends IPSModule
 
     private function DeliverWebfront(string $user_id, string $message, array $params)
     {
-        $this->SendDebug(__FUNCTION__, 'user_id=' . $user_id . ', message=' . $message . ', params=' . print_r($params, true), 0);
+        $this->SendDebug(__FUNCTION__, 'user_id=' . $user_id . ', message=' . $message . ', params=' . $this->MaskSecrets($params), 0);
 
         $default_webfront_sound_info = $this->ReadPropertyString('default_webfront_sound_info');
         $default_webfront_sound_notice = $this->ReadPropertyString('default_webfront_sound_notice');
@@ -1168,7 +1168,7 @@ class NoticeBase extends IPSModule
 
     private function DeliverMail(string $user_id, string $message, array $params)
     {
-        $this->SendDebug(__FUNCTION__, 'user_id=' . $user_id . ', message=' . $message . ', params=' . print_r($params, true), 0);
+        $this->SendDebug(__FUNCTION__, 'user_id=' . $user_id . ', message=' . $message . ', params=' . $this->MaskSecrets($params), 0);
 
         $user = $this->GetUser($user_id);
         if ($user == false) {
@@ -1251,7 +1251,7 @@ class NoticeBase extends IPSModule
 
     private function DeliverSMS(string $user_id, string $message, array $params)
     {
-        $this->SendDebug(__FUNCTION__, 'user_id=' . $user_id . ', message=' . $message . ', params=' . print_r($params, true), 0);
+        $this->SendDebug(__FUNCTION__, 'user_id=' . $user_id . ', message=' . $message . ', params=' . $this->MaskSecrets($params), 0);
 
         $user = $this->GetUser($user_id);
         if ($user == false) {
@@ -1349,7 +1349,7 @@ class NoticeBase extends IPSModule
 
     private function DeliverScript(string $user_id, string $message, array $params)
     {
-        $this->SendDebug(__FUNCTION__, 'user_id=' . $user_id . ', message=' . $message . ', params=' . print_r($params, true), 0);
+        $this->SendDebug(__FUNCTION__, 'user_id=' . $user_id . ', message=' . $message . ', params=' . $this->MaskSecrets($params), 0);
 
         $default_script_signal_info = $this->ReadPropertyString('default_script_signal_info');
         $default_script_signal_notice = $this->ReadPropertyString('default_script_signal_notice');
@@ -1425,7 +1425,7 @@ class NoticeBase extends IPSModule
         }
 
         @$r = IPS_RunScriptWaitEx($scriptID, $params);
-        $this->SendDebug(__FUNCTION__, 'IPS_RunScriptWaitEx(' . $scriptID . ', ' . print_r($params, true) . ') ' . ($r ? 'succeed' : 'failed'), 0);
+        $this->SendDebug(__FUNCTION__, 'IPS_RunScriptWaitEx(' . $scriptID . ', ' . $this->MaskSecrets($params) . ') ' . ($r ? 'succeed' : 'failed'), 0);
 
         $chainS = $this->PrintCallChain(false);
         if ($r) {
@@ -1453,7 +1453,7 @@ class NoticeBase extends IPSModule
 
     private function DeliverTileVisu(string $user_id, string $message, array $params)
     {
-        $this->SendDebug(__FUNCTION__, 'user_id=' . $user_id . ', message=' . $message . ', params=' . print_r($params, true), 0);
+        $this->SendDebug(__FUNCTION__, 'user_id=' . $user_id . ', message=' . $message . ', params=' . $this->MaskSecrets($params), 0);
 
         $default_tilevisu_sound_info = $this->ReadPropertyString('default_tilevisu_sound_info');
         $default_tilevisu_sound_notice = $this->ReadPropertyString('default_tilevisu_sound_notice');
@@ -1569,7 +1569,7 @@ class NoticeBase extends IPSModule
         $this->PushCallChain(__FUNCTION__);
 
         $r = $this->TargetDecode($target);
-        $this->SendDebug(__FUNCTION__, 'target=' . $target . '(' . print_r($r, true) . '), message=' . $message . ', params=' . print_r($params, true), 0);
+        $this->SendDebug(__FUNCTION__, 'target=' . $target . '(' . $this->MaskSecrets($r) . '), message=' . $message . ', params=' . $this->MaskSecrets($params), 0);
         $user_id = $r['user_id'];
         $mode = $this->ModeDecode($r['mode']);
 
@@ -1699,13 +1699,13 @@ class NoticeBase extends IPSModule
 
     public function Log(string $message, string $severity, array $params)
     {
-        $this->SendDebug(__FUNCTION__, 'message=' . $message . ', severity=' . $severity . ', params=' . print_r($params, true), 0);
+        $this->SendDebug(__FUNCTION__, 'message=' . $message . ', severity=' . $severity . ', params=' . $this->MaskSecrets($params), 0);
         $logger_scriptID = $this->ReadPropertyInteger('logger_scriptID');
         if (IPS_ScriptExists($logger_scriptID)) {
             $params['message'] = $message;
             $params['severity'] = $severity;
             @$r = IPS_RunScriptWaitEx($logger_scriptID, $params);
-            $this->SendDebug(__FUNCTION__, 'IPS_RunScriptWaitEx(' . $logger_scriptID . ', ' . print_r($params, true) . ') ' . ($r ? 'succeed' : 'failed'), 0);
+            $this->SendDebug(__FUNCTION__, 'IPS_RunScriptWaitEx(' . $logger_scriptID . ', ' . $this->MaskSecrets($params) . ') ' . ($r ? 'succeed' : 'failed'), 0);
             return $r;
         }
 
@@ -1798,7 +1798,7 @@ class NoticeBase extends IPSModule
             $data = @json_decode((string) $s, true);
             $notices = is_array($data) ? (array) ($data['notices'] ?? []) : [];
         }
-        $this->SendDebug(__FUNCTION__, 'notices=' . print_r($notices, true), 0);
+        $this->SendDebug(__FUNCTION__, 'notices=' . $this->MaskSecrets($notices), 0);
 
         $now = time();
         $b = false;

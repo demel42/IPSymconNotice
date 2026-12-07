@@ -1,5 +1,13 @@
 # Versions-Historie
 
+- 1.17 @ 07.12.2026 11:58
+  - Änderung: Geheimnisse in Parametern (z. B. Token in den Skript-Parametern eines Benutzers) werden im Debug maskiert; im Panel „Information“ lassen sie sich für eine begrenzte Zeit einblenden
+  - Fix: Schreibfehler in der Dokumentation
+  - update submodule CommonStubs
+    - MaskSecrets(), optional unmaskierte Ausgabe im Panel „Information“
+    - GetOAuthState(), CheckOAuthState(), ClearOAuthState(), UnregisterOAuth()
+    - Fix UnregisterHook()
+
 - 1.16.1 @ 29.11.2026 17:43
   - interne Änderungen
     - GitHub-Action (Style-Check) entfernt

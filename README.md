@@ -171,7 +171,7 @@ Ein Duplikat der Standard-Aktionen _Schalte auf Wert_ für alle Datentypen von V
 Ein Duplikat der Standard-Aktion _Schalte auf Wert einer anderen Variablen_
 
 Alle diese Aktionen haben folgende Zusatzfunktion
-- man kann die _Mitteilungs-Basis_ angeben, zu der das Log geschickt werden soll; ist dしese nicht angegeben, wird ein _IPS_LogMessage()_ aufgerufen
+- man kann die _Mitteilungs-Basis_ angeben, zu der das Log geschickt werden soll; ist diese nicht angegeben, wird ein _IPS_LogMessage()_ aufgerufen
 - man kann den Text für eine gelungenen bzw fehlgeschlagenen Aktion definieren, hierbei stehen Variablen zur Verfügung
   - _NAME_
     Name der Ziel-Variablen
@@ -403,6 +403,10 @@ Beispiele:
   }
   echo json_encode($r);
   ```
+
+#### Geheimnisse im Debug
+
+Parameter (z. B. _Skript-Parameter_ eines Benutzers oder _Params_ eines Empfängers) werden im Debug über `MaskSecrets()` ausgegeben: Werte von Feldern, deren Name z. B. `token`, `secret`, `pass` oder `apikey` enthält, erscheinen als `***`. Im Panel _Information_ können sie für eine begrenzte Zeit unmaskiert angezeigt werden (_Geheimnisse im Debug anzeigen_).
 
 ### Variablen
 

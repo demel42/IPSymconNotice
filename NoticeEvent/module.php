@@ -456,7 +456,7 @@ class NoticeEvent extends IPSModule
             ]
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
+        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
         $formActions[] = $this->GetModuleActivityFormAction();
 
@@ -818,7 +818,7 @@ class NoticeEvent extends IPSModule
                 }
             }
             @$r = IPS_RunScriptTextWaitEx($script, $params);
-            $this->SendDebug(__FUNCTION__, 'script("...", ' . print_r($params, true) . ' => ' . $r, 0);
+            $this->SendDebug(__FUNCTION__, 'script("...", ' . $this->MaskSecrets($params) . ' => ' . $r, 0);
             if ($r != false) {
                 @$j = json_decode($r, true);
                 if ($j != false) {
@@ -907,12 +907,12 @@ class NoticeEvent extends IPSModule
                 'instanceID' => $this->InstanceID,
             ];
             $this->SendDebug(__FUNCTION__, 'script=' . $script, 0);
-            $this->SendDebug(__FUNCTION__, 'params=' . print_r($params, true), 0);
+            $this->SendDebug(__FUNCTION__, 'params=' . $this->MaskSecrets($params), 0);
             $r = IPS_RunScriptTextWaitEx($script, $params);
             if ($r != false) {
                 @$j = json_decode($r, true);
                 if ($j != false) {
-                    $this->SendDebug(__FUNCTION__, 'result=' . print_r($j, true), 0);
+                    $this->SendDebug(__FUNCTION__, 'result=' . $this->MaskSecrets($j), 0);
                     if (isset($j['message'])) {
                         $message = $j['message'];
                     }

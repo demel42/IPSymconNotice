@@ -82,7 +82,7 @@ class NoticeRule extends IPSModule
         if (IPS_InstanceExists($noticeBase)) {
             $targets = Notice_GetTargetList($noticeBase);
         }
-        $this->SendDebug(__FUNCTION__, 'targets=' . print_r($targets, true), 0);
+        $this->SendDebug(__FUNCTION__, 'targets=' . $this->MaskSecrets($targets), 0);
         return $targets;
     }
 
@@ -93,7 +93,7 @@ class NoticeRule extends IPSModule
         if (IPS_InstanceExists($noticeBase)) {
             $presence = Notice_GetPresence($noticeBase);
         }
-        $this->SendDebug(__FUNCTION__, 'presence=' . print_r($presence, true), 0);
+        $this->SendDebug(__FUNCTION__, 'presence=' . $this->MaskSecrets($presence), 0);
         return $presence;
     }
 
@@ -117,7 +117,7 @@ class NoticeRule extends IPSModule
                 if ($s != false) {
                     @$j = json_decode($s, true);
                     if ($j == false) {
-                        $this->SendDebug(__FUNCTION__, '"recipients.params" of target ' . $target . ' has no json-coded content "' . $s . '"', 0);
+                        $this->SendDebug(__FUNCTION__, '"recipients.params" of target ' . $target . ' has no json-coded content "' . $this->MaskSecrets($s) . '"', 0);
                         $field = $this->Translate('Params');
                         $r[] = $this->TranslateFormat('Target "{$target}": field "{$field}" must be json-coded', ['{$target}' => $target, '{$field}' => $field]);
                     }
@@ -568,7 +568,7 @@ class NoticeRule extends IPSModule
             ]
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
+        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
         $formActions[] = $this->GetModuleActivityFormAction();
 
@@ -621,7 +621,7 @@ class NoticeRule extends IPSModule
     {
         $this->PushCallChain(__FUNCTION__);
 
-        $this->SendDebug(__FUNCTION__, 'message=' . $message . ', severity=' . $severity . ', params=' . print_r($params, true), 0);
+        $this->SendDebug(__FUNCTION__, 'message=' . $message . ', severity=' . $severity . ', params=' . $this->MaskSecrets($params), 0);
 
         $default_subject = $this->ReadPropertyString('default_subject');
         $default_message = $this->ReadPropertyString('default_message');
@@ -818,7 +818,7 @@ class NoticeRule extends IPSModule
         if (is_array($recipients) == false) {
             $recipients = [];
         }
-        $this->SendDebug(__FUNCTION__, 'recipients=' . print_r($recipients, true), 0);
+        $this->SendDebug(__FUNCTION__, 'recipients=' . $this->MaskSecrets($recipients), 0);
 
         $presence = $this->GetPresence();
         $presence_last_gone = $this->GetArrayElem($presence, 'last_gone', '');
@@ -892,7 +892,7 @@ class NoticeRule extends IPSModule
         if ($targetV == []) {
             $targetV = $if_no_oneV;
         }
-        $this->SendDebug(__FUNCTION__, 'targets=' . print_r($targetV, true), 0);
+        $this->SendDebug(__FUNCTION__, 'targets=' . $this->MaskSecrets($targetV), 0);
 
         return $targetV;
     }
