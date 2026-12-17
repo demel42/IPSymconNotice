@@ -34,24 +34,77 @@ trait NoticeLocalLib
     public static $STATE_BE_AWAY = 2;
     public static $STATE_ON_VACATION = 3;
 
+    // Definition der Variablenprofile des Moduls (auch Grundlage der Darstellungen)
+    private function ModuleVarProfile(string $ident)
+    {
+        switch ($ident) {
+            case 'Notice.Presence':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => '',
+                    'associations' => [
+                        ['Wert' => self::$STATE_AT_HOME, 'Name' => $this->Translate('at home'), 'Farbe' => 0x64C466],
+                        ['Wert' => self::$STATE_BE_AWAY, 'Name' => $this->Translate('be away'), 'Farbe' => 0xEB4D3D],
+                        ['Wert' => self::$STATE_ON_VACATION, 'Name' => $this->Translate('on vacation'), 'Farbe' => 0x087FC9],
+                    ],
+                ];
+                break;
+            case 'Notice.YesNo':
+                $def = [
+                    'varType'      => VARIABLETYPE_BOOLEAN,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [
+                        ['Wert' => false, 'Name' => $this->Translate('No'), 'Farbe' => -1],
+                        ['Wert' => true, 'Name' => $this->Translate('Yes'), 'Farbe' => 0xEE0000],
+                    ],
+                ];
+                break;
+            default:
+                $def = false;
+                break;
+        }
+        return $def;
+    }
+
+    private function ModuleVarProfileNames()
+    {
+        return [
+            'Notice.Presence',
+            'Notice.YesNo',
+        ];
+    }
+
     private function InstallVarProfiles(bool $reInstall = false)
     {
         if ($reInstall) {
             $this->SendDebug(__FUNCTION__, 'reInstall=' . $this->bool2str($reInstall), 0);
         }
 
-        $associations = [
-            ['Wert' => self::$STATE_AT_HOME, 'Name' => $this->Translate('at home'), 'Farbe' => 0x64C466],
-            ['Wert' => self::$STATE_BE_AWAY, 'Name' => $this->Translate('be away'), 'Farbe' => 0xEB4D3D],
-            ['Wert' => self::$STATE_ON_VACATION, 'Name' => $this->Translate('on vacation'), 'Farbe' => 0x087FC9],
-        ];
-        $this->CreateVarProfile('Notice.Presence', VARIABLETYPE_INTEGER, '', 0, 0, 0, 1, '', $associations, $reInstall);
+        $idents = $this->ModuleVarProfileNames();
+        foreach ($idents as $ident) {
+            $def = $this->ModuleVarProfile($ident);
+            $this->CreateVarProfile($ident, $def['varType'], $def['suffix'], $def['min'], $def['max'], $def['stepSize'], $def['digits'], $def['icon'], $def['associations'], $reInstall);
+        }
+    }
 
-        $associations = [
-            ['Wert' => false, 'Name' => $this->Translate('No'), 'Farbe' => -1],
-            ['Wert' => true, 'Name' => $this->Translate('Yes'), 'Farbe' => 0xEE0000],
-        ];
-        $this->CreateVarProfile('Notice.YesNo', VARIABLETYPE_BOOLEAN, '', 0, 0, 0, 0, '', $associations, $reInstall);
+    // Darstellung statt Variablenprofil (aufgerufen von CommonMaintainVariable(), nur wenn Darstellungen gewählt sind)
+    private function ModuleMaintainVariable(string $ident, string $profile, bool $withAction)
+    {
+        $def = $this->ModuleVarProfile($profile);
+        if ($def == false) {
+            return null;
+        }
+        return $this->VarProfile2Presentation($def, $withAction);
     }
 
     public static $MODE_WEBFRONT = 0;

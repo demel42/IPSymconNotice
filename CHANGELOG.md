@@ -1,5 +1,17 @@
 # Versions-Historie
 
+- 1.18 @ 17.12.2026 15:01
+  - Neu: optional Darstellungen statt Variablenprofilen (ab Symcon 9.0; Voreinstellung bei neuen Instanzen); bei Darstellungen werden keine Variablenprofile mehr angelegt, nicht mehr benutzte lassen sich im Experten-Bereich löschen
+  - Änderung: Konfigurationsformular: Panel „Protokollierung und Debug“ (Geheimnisse unmaskiert im Debug), Modul-Informationen und Ressourcenverbrauch im Experten-Bereich, Version in der Kopfzeile; Panel „Protokollierung“ der Mitteilungs-Basis heißt jetzt „Mitteilungsprotokoll“
+  - Änderung: Variablenprofile werden erst beim Übernehmen der Konfiguration der Mitteilungs-Basis angelegt
+  - Änderung: Mindestversion Symcon 8.0
+  - Fix: Dokumentation (Ident _EventStarted_)
+  - update submodule CommonStubs
+    - Darstellungen statt Variablenprofilen
+    - Formular: Panel „Protokollierung und Debug“, Modul-Informationen als Dialog und auch im Debug
+    - Darstellungen: negative Werte in roter Schrift (nicht bei dBm), Wertanzeige mit Abstufung der Einheit bzw. als Dauer
+    - Prüfung von Werten gegen die Profil-Definition auch ohne angelegtes Variablenprofil
+
 - 1.17 @ 07.12.2026 11:58
   - Änderung: Geheimnisse in Parametern (z. B. Token in den Skript-Parametern eines Benutzers) werden im Debug maskiert; im Panel „Information“ lassen sie sich für eine begrenzte Zeit einblenden
   - Fix: Schreibfehler in der Dokumentation

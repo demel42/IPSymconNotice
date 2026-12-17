@@ -90,10 +90,10 @@ class NoticeBase extends IPSModule
 
         $this->RegisterPropertyInteger('activity_loglevel', self::$LOGLEVEL_NOTIFY);
 
+        $this->RegisterPresentationProperty();
+
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
-
-        $this->InstallVarProfiles(false);
 
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
     }
@@ -212,6 +212,11 @@ class NoticeBase extends IPSModule
     {
         parent::ApplyChanges();
 
+        // Variablenprofile nur ohne Darstellungen anlegen; vorhandene bleiben erhalten
+        if ($this->UsePresentation() == false) {
+            $this->InstallVarProfiles(false);
+        }
+
         $propertyNames = ['mail_instID', 'sms_instID', 'scriptID'];
         $this->MaintainReferences($propertyNames);
         $users = json_decode($this->ReadPropertyString('users'), true);
@@ -244,13 +249,13 @@ class NoticeBase extends IPSModule
         }
 
         $vpos = 0;
-        $this->MaintainVariable('AllAbsent', $this->Translate('all absent'), VARIABLETYPE_BOOLEAN, 'Notice.YesNo', $vpos++, true);
-        $this->MaintainVariable('LastGone', $this->Translate('last gone'), VARIABLETYPE_STRING, '', $vpos++, true);
-        $this->MaintainVariable('FirstCome', $this->Translate('first come'), VARIABLETYPE_STRING, '', $vpos++, true);
+        $this->CommonMaintainVariable('AllAbsent', $this->Translate('all absent'), VARIABLETYPE_BOOLEAN, 'Notice.YesNo', $vpos++, true, false);
+        $this->CommonMaintainVariable('LastGone', $this->Translate('last gone'), VARIABLETYPE_STRING, '', $vpos++, true, false);
+        $this->CommonMaintainVariable('FirstCome', $this->Translate('first come'), VARIABLETYPE_STRING, '', $vpos++, true, false);
 
         $vpos = 90;
         $logger_scriptID = $this->ReadPropertyInteger('logger_scriptID');
-        $this->MaintainVariable('Notices', $this->Translate('Notices'), VARIABLETYPE_STRING, '~HTMLBox', $vpos++, IPS_ScriptExists($logger_scriptID) == false);
+        $this->CommonMaintainVariable('Notices', $this->Translate('Notices'), VARIABLETYPE_STRING, '~HTMLBox', $vpos++, IPS_ScriptExists($logger_scriptID) == false, false);
 
         $vpos = 100;
         $objList = [];
@@ -287,7 +292,7 @@ class NoticeBase extends IPSModule
             $ident = 'PresenceState_' . strtoupper($user_id);
             $desc = $this->Translate('Presence state of') . ' ' . $name;
 
-            $this->MaintainVariable($ident, $desc, VARIABLETYPE_INTEGER, 'Notice.Presence', $vpos++, true);
+            $this->CommonMaintainVariable($ident, $desc, VARIABLETYPE_INTEGER, 'Notice.Presence', $vpos++, true, true);
             $this->MaintainAction($ident, true);
             $identList[] = $ident;
         }
@@ -647,7 +652,7 @@ class NoticeBase extends IPSModule
 
         $formElements[] = [
             'type'      => 'ExpansionPanel',
-            'caption'   => 'Logging',
+            'caption'   => 'Notice log',
             'expanded'  => false,
             'items'     => [
                 [
@@ -827,6 +832,10 @@ class NoticeBase extends IPSModule
             'caption'  => 'Instance activity messages in IP-Symcon'
         ];
 
+        $formElements[] = $this->GetPresentationFormItem();
+
+        $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements(true));
+
         return $formElements;
     }
 
@@ -837,7 +846,7 @@ class NoticeBase extends IPSModule
         if ($this->GetStatus() == self::$IS_UPDATEUNCOMPLETED) {
             $formActions[] = $this->GetCompleteUpdateFormAction();
 
-            $formActions[] = $this->GetInformationFormAction();
+            $formActions[] = $this->GetInformationFormItem();
             $formActions[] = $this->GetReferencesFormAction();
 
             return $formActions;
@@ -858,6 +867,7 @@ class NoticeBase extends IPSModule
             'expanded'  => false,
             'items'     => [
                 $this->GetInstallVarProfilesFormItem(),
+                $this->GetInformationFormItem(),
             ]
         ];
 
@@ -919,7 +929,6 @@ class NoticeBase extends IPSModule
             ]
         ];
 
-        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
         $formActions[] = $this->GetModuleActivityFormAction();
 

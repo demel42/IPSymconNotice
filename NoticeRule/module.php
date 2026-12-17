@@ -58,8 +58,6 @@ class NoticeRule extends IPSModule
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
 
-        $this->InstallVarProfiles(false);
-
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
     }
 
@@ -439,6 +437,8 @@ class NoticeRule extends IPSModule
             'caption'  => 'Instance activity messages in IP-Symcon'
         ];
 
+        $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements(true));
+
         return $formElements;
     }
 
@@ -449,7 +449,7 @@ class NoticeRule extends IPSModule
         if ($this->GetStatus() == self::$IS_UPDATEUNCOMPLETED) {
             $formActions[] = $this->GetCompleteUpdateFormAction();
 
-            $formActions[] = $this->GetInformationFormAction();
+            $formActions[] = $this->GetInformationFormItem();
             $formActions[] = $this->GetReferencesFormAction();
 
             return $formActions;
@@ -506,7 +506,7 @@ class NoticeRule extends IPSModule
             'caption'   => 'Expert area',
             'expanded'  => false,
             'items'     => [
-                $this->GetInstallVarProfilesFormItem(),
+                $this->GetInformationFormItem(),
             ]
         ];
 
@@ -568,7 +568,6 @@ class NoticeRule extends IPSModule
             ]
         ];
 
-        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
         $formActions[] = $this->GetModuleActivityFormAction();
 

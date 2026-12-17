@@ -47,7 +47,7 @@
 			"Description": "Beschreibung",
 			"Value": "Wert",
 
-			"Logging": "Protokollierung",
+			"Notice log": "Mitteilungsprotokoll",
 			"Script for alternate logging": "Skript für alternative Protokollierung",
 			"days": "Tage",
 			"maximun age of log entries": "Maximales Alter der Protokoll-Einträge",

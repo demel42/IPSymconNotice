@@ -1,6 +1,6 @@
 # IPSymconNotice
 
-[![IPS-Version](https://img.shields.io/badge/Symcon_Version-6.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
+[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
 ![Code](https://img.shields.io/badge/Code-PHP-blue.svg)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
@@ -111,8 +111,7 @@ Ein laufendes Ereignis wird standardmässig durch erneuten Aufruf nicht wieder a
 
 ## 2. Voraussetzungen
 
-- IP-Symcon ab Version 6.2
-- für Mitteilungen über die Kachel-Visualisierung: IP-Symcon ab Version 7.0
+- Symcon ab Version 8.0
 
 ## 3. Installation
 
@@ -224,12 +223,16 @@ Alle diese Aktionen haben folgende Zusatzfunktion
 |   inaktiv                             | boolean | false        | Eintrag ist inaktiv und wird nicht beachtet |
 |   unbeweglich                         | boolean | false        | Eintrag wird bei der Ermittlung der Anwesenheit nicht beachtet |
 |                                       |         |              | |
-| Protokollierung                       |         |              | |
+| Mitteilungsprotokoll                  |         |              | |
 |   Skript                              | integer | 0            | Skript zu alternativen Protokollierung |
 |   Alter                               | integer | 90           | Lösch-Alter von Log-Einträgen |
 |   Darstellung ...                     |         |              | Angaben zur Darstellung des Logs in der HTML-Box |
 |                                       |         |              | |
 | Meldungen zu Instanz-Aktivitäten      | integer |              | IPS-Meldungen zu Aktivitäten der Instanz |
+|                                       |         |              | |
+| Darstellungen statt Variablenprofilen verwenden | boolean | _[1]_ | ab Symcon 9.0 _[1]_ |
+|                                       |         |              | |
+| Protokollierung und Debug             |         |              | Panel: _Geheimnisse im Debug anzeigen_ (siehe _Geheimnisse im Debug_) |
 
 * unbeweglich<br>
 z.B. für die Mitteilung an einen Admin-Mail-Account
@@ -276,7 +279,7 @@ alle Argumente werden über *_IPS* weitergegeben
     | recovery           | boolean | handelt sich um eine Wiederherstellungs-Mitteilung |
     | started            | integer | Auslöse-Zeitpunkt |
 
-* Protokollierung / Skript<br>
+* Mitteilungsprotokoll / Skript<br>
 alle Argumente werden über *_IPS* weitergegeben
 
   * die in dem Argument _Params_ der Funktion _Notice_Log_ übergebenen bzw. aus den Standardeinstellungen gewonnener Einträge
@@ -315,6 +318,8 @@ alle Argumente werden über *_IPS* weitergegeben
 | Empfänger                             |         |              | |
 |                                       |         |              | |
 | Meldungen zu Instanz-Aktivitäten      | integer |              | IPS-Meldungen zu Aktivitäten der Instanz |
+|                                       |         |              | |
+| Protokollierung und Debug             |         |              | Panel: _Geheimnisse im Debug anzeigen_ (siehe _Geheimnisse im Debug_) |
 
 #### Mitteilungs-Ereignis (_NoticeEvent_)
 
@@ -352,6 +357,10 @@ alle Argumente werden über *_IPS* weitergegeben
 |   Schweregrad                         | integer |              | alternativer Schweregrad |
 |                                       |         |              | |
 | Meldungen zu Instanz-Aktivitäten      | integer |              | IPS-Meldungen zu Aktivitäten der Instanz |
+|                                       |         |              | |
+| Darstellungen statt Variablenprofilen verwenden | boolean | _[1]_ | ab Symcon 9.0 _[1]_ |
+|                                       |         |              | |
+| Protokollierung und Debug             |         |              | Panel: _Geheimnisse im Debug anzeigen_ (siehe _Geheimnisse im Debug_) |
 
 * Skript ...<br>
 dem Skript werden in dem Array *_IPS* folgende Daten übergeben
@@ -404,9 +413,20 @@ Beispiele:
   echo json_encode($r);
   ```
 
+_[1]_: Darstellungen statt Variablenprofilen (_Mitteilungs-Basis_, _Mitteilungs-Ereignis_)<br>
+Variablen erhalten statt der Variablenprofile eine Darstellung (_Präsenz-Status_ als _Aufzählung_ mit Bedienung, _alle abwesend_ als _Wertanzeige_), ebenso die Variablen mit Standardprofilen (`~UnixTimestamp` als _Datum/Uhrzeit_, `~HTMLBox` als _HTML-Box_).
+Bei Darstellungen legt das Modul keine Variablenprofile an; vorhandene bleiben erhalten und lassen sich im Experten-Bereich mit „Nicht mehr benutzte Variablenprofile löschen“ entfernen (nur Profile, die keine Variable mehr verwendet; Verwendung z. B. in Skripten wird nicht geprüft).
+Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden Instanzen weiterhin Variablenprofile. Eine eigene Darstellung bzw. ein eigenes Profil an einer Variable hat Vorrang.
+
+#### Aktionen im Konfigurationsformular
+
+| Bezeichnung                | Beschreibung |
+| :------------------------- | :----------- |
+| Experten-Bereich           | Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen (nicht bei _Mitteilungs-Regeln_), Modul-Informationen, Ressourcenverbrauch |
+
 #### Geheimnisse im Debug
 
-Parameter (z. B. _Skript-Parameter_ eines Benutzers oder _Params_ eines Empfängers) werden im Debug über `MaskSecrets()` ausgegeben: Werte von Feldern, deren Name z. B. `token`, `secret`, `pass` oder `apikey` enthält, erscheinen als `***`. Im Panel _Information_ können sie für eine begrenzte Zeit unmaskiert angezeigt werden (_Geheimnisse im Debug anzeigen_).
+Parameter (z. B. _Skript-Parameter_ eines Benutzers oder _Params_ eines Empfängers) werden im Debug über `MaskSecrets()` ausgegeben: Werte von Feldern, deren Name z. B. `token`, `secret`, `pass` oder `apikey` enthält, erscheinen als `***`. Im Panel _Protokollierung und Debug_ können sie für eine begrenzte Zeit unmaskiert angezeigt werden (_Geheimnisse im Debug anzeigen_).
 
 ### Variablen
 
@@ -429,11 +449,11 @@ Parameter (z. B. _Skript-Parameter_ eines Benutzers oder _Params_ eines Empfäng
 
 | Ident                       | Typ          | Bezeichnung |
 | :-------------------------- | :------      | :---------- |
-| TimerStarted                | integer      | Auslöse-Zeitpunkt |
+| EventStarted                | integer      | Auslöse-Zeitpunkt |
 
 ### Variablenprofile
 
-Es werden folgende Variablenprofile angelegt:
+Es werden folgende Variablenprofile angelegt (nur ohne Darstellungen, s. _[1]_):
 * Boolean<br>
 Notice.YesNo
 
