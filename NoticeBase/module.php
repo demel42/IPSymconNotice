@@ -320,6 +320,18 @@ class NoticeBase extends IPSModule
         }
     }
 
+    public function Migrate($JSONData)
+    {
+        parent::Migrate($JSONData);
+
+        $data = $this->MigrateDecode($JSONData);
+        if ($data == false) {
+            return '';
+        }
+        $changed = $this->MigratePresentationProperty($data);
+        return $changed ? $this->MigrateEncode($data) : '';
+    }
+
     public function MessageSink($tstamp, $senderID, $message, $data)
     {
         parent::MessageSink($tstamp, $senderID, $message, $data);
@@ -973,13 +985,7 @@ class NoticeBase extends IPSModule
 
     private function CheckPresenceState(int $state)
     {
-        $r = IPS_GetVariableProfile('Notice.Presence');
-        foreach ($r['Associations'] as $a) {
-            if ($a['Value'] == (int) $state) {
-                return true;
-            }
-        }
-        return false;
+        return $this->CheckVarProfile4Value('Notice.Presence', $state) !== false;
     }
 
     private function SetPresenceState(string $ident, int $state)

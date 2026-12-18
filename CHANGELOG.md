@@ -1,5 +1,11 @@
 # Versions-Historie
 
+- 1.18.1 @ 18.12.2026 10:17
+  - Fix: Anwesenheitsstatus ließ sich bei Darstellungen (ohne Variablenprofil) nicht mehr setzen
+  - update submodule CommonStubs
+    - bestehende Instanzen behalten beim Update die Variablenprofile (über `Migrate()`)
+    - Darstellungen: `DataRatePresentation()`
+
 - 1.18 @ 17.12.2026 15:01
   - Neu: optional Darstellungen statt Variablenprofilen (ab Symcon 9.0; Voreinstellung bei neuen Instanzen); bei Darstellungen werden keine Variablenprofile mehr angelegt, nicht mehr benutzte lassen sich im Experten-Bereich löschen
   - Änderung: Konfigurationsformular: Panel „Protokollierung und Debug“ (Geheimnisse unmaskiert im Debug), Modul-Informationen und Ressourcenverbrauch im Experten-Bereich, Version in der Kopfzeile; Panel „Protokollierung“ der Mitteilungs-Basis heißt jetzt „Mitteilungsprotokoll“
