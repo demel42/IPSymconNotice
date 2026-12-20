@@ -4,9 +4,9 @@
 	"author": "Ch. Damsky",
 	"url": "https://github.com/demel42/IPSymconNotice",
 	"compatibility": {
-		"version": "8.0"
+		"version": "8.2"
 	},
-	"version": "1.18.1",
-	"build": 140,
-	"date": 1797585426
+	"version": "2.0",
+	"build": 141,
+	"date": 1797755423
 }

@@ -35,7 +35,7 @@ trait NoticeLocalLib
     public static $STATE_ON_VACATION = 3;
 
     // Definition der Variablenprofile des Moduls (auch Grundlage der Darstellungen)
-    private function ModuleVarProfile(string $ident)
+    private function ModuleVarProfile(string $ident): false|array
     {
         switch ($ident) {
             case 'Notice.Presence':
@@ -76,7 +76,7 @@ trait NoticeLocalLib
         return $def;
     }
 
-    private function ModuleVarProfileNames()
+    private function ModuleVarProfileNames(): array
     {
         return [
             'Notice.Presence',
@@ -84,7 +84,7 @@ trait NoticeLocalLib
         ];
     }
 
-    private function InstallVarProfiles(bool $reInstall = false)
+    private function InstallVarProfiles(bool $reInstall = false): void
     {
         if ($reInstall) {
             $this->SendDebug(__FUNCTION__, 'reInstall=' . $this->bool2str($reInstall), 0);
@@ -113,7 +113,7 @@ trait NoticeLocalLib
     public static $MODE_SCRIPT = 3;
     public static $MODE_TILEVISU = 4;
 
-    private function ModeMapping()
+    private function ModeMapping(): array
     {
         return [
             self::$MODE_WEBFRONT => [
@@ -157,7 +157,7 @@ trait NoticeLocalLib
         return $user_id . '/' . $mode;
     }
 
-    private function TargetDecode(string $target)
+    private function TargetDecode(string $target): array
     {
         $r = explode('/', $target);
         return [
@@ -173,7 +173,7 @@ trait NoticeLocalLib
     public static $SEVERITY_ALERT = 4;
     public static $SEVERITY_DEBUG = 9;
 
-    private function SeverityMapping()
+    private function SeverityMapping(): array
     {
         return [
             self::$SEVERITY_INFO    => [
@@ -251,7 +251,7 @@ trait NoticeLocalLib
     public static $USAGE_FIRST_COME = 6;
     public static $USAGE_IF_NO_ONE = 7;
 
-    private function UsageMapping()
+    private function UsageMapping(): array
     {
         return [
             self::$USAGE_ALWAYS => [
@@ -295,7 +295,7 @@ trait NoticeLocalLib
     public static $LOGLEVEL_NOTIFY = 1;
     public static $LOGLEVEL_MESSAGE = 2;
 
-    private function LoglevelMapping()
+    private function LoglevelMapping(): array
     {
         return [
             self::$LOGLEVEL_NONE    => [
@@ -323,7 +323,7 @@ trait NoticeLocalLib
         return $opts;
     }
 
-    private function WebfrontSounds()
+    private function WebfrontSounds(): array
     {
         return [
             ['value' => '', 'caption' => $this->Translate('')],

@@ -5,12 +5,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class NoticeRule extends IPSModule
+class NoticeRule extends IPSModuleStrict
 {
     use Notice\StubsCommonLib;
     use NoticeLocalLib;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -22,7 +22,7 @@ class NoticeRule extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -126,7 +126,7 @@ class NoticeRule extends IPSModule
         return $r;
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -165,7 +165,7 @@ class NoticeRule extends IPSModule
         }
     }
 
-    public function MessageSink($tstamp, $senderID, $message, $data)
+    public function MessageSink(int $tstamp, int $senderID, int $message, array $data): void
     {
         parent::MessageSink($tstamp, $senderID, $message, $data);
 
@@ -574,7 +574,7 @@ class NoticeRule extends IPSModule
         return $formActions;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->CommonRequestAction($ident, $value)) {
             return;
@@ -595,7 +595,7 @@ class NoticeRule extends IPSModule
         }
     }
 
-    private function CheckRuleValidity()
+    private function CheckRuleValidity(): void
     {
         $presence = $this->GetPresence();
         $presence_last_gone = $this->GetArrayElem($presence, 'last_gone', '');
@@ -806,7 +806,7 @@ class NoticeRule extends IPSModule
         return $result;
     }
 
-    private function EvaluateRule()
+    private function EvaluateRule(): false|array
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);

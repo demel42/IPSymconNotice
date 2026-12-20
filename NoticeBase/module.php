@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class NoticeBase extends IPSModule
+class NoticeBase extends IPSModuleStrict
 {
     use Notice\StubsCommonLib;
     use NoticeLocalLib;
@@ -13,7 +13,7 @@ class NoticeBase extends IPSModule
     private static $semaphoreID = __CLASS__ . 'Data';
     private static $semaphoreTM = 5 * 1000;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -25,7 +25,7 @@ class NoticeBase extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -176,7 +176,7 @@ class NoticeBase extends IPSModule
         return $r;
     }
 
-    private function CheckModuleUpdate(array $oldInfo, array $newInfo)
+    private function CheckModuleUpdate(array $oldInfo, array $newInfo): array
     {
         $r = [];
 
@@ -208,7 +208,7 @@ class NoticeBase extends IPSModule
         return $r;
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -320,7 +320,7 @@ class NoticeBase extends IPSModule
         }
     }
 
-    public function Migrate($JSONData)
+    public function Migrate(string $JSONData): string
     {
         parent::Migrate($JSONData);
 
@@ -332,7 +332,7 @@ class NoticeBase extends IPSModule
         return $changed ? $this->MigrateEncode($data) : '';
     }
 
-    public function MessageSink($tstamp, $senderID, $message, $data)
+    public function MessageSink(int $tstamp, int $senderID, int $message, array $data): void
     {
         parent::MessageSink($tstamp, $senderID, $message, $data);
 
@@ -947,7 +947,7 @@ class NoticeBase extends IPSModule
         return $formActions;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->CommonRequestAction($ident, $value)) {
             return;
@@ -983,12 +983,12 @@ class NoticeBase extends IPSModule
         }
     }
 
-    private function CheckPresenceState(int $state)
+    private function CheckPresenceState(int $state): bool
     {
         return $this->CheckVarProfile4Value('Notice.Presence', $state) !== false;
     }
 
-    private function SetPresenceState(string $ident, int $state)
+    private function SetPresenceState(string $ident, int $state): bool
     {
         @$varID = $this->GetIDForIdent($ident);
         if ($varID == false) {
@@ -1614,7 +1614,7 @@ class NoticeBase extends IPSModule
         return $res;
     }
 
-    public function GetTargetList()
+    public function GetTargetList(): array
     {
         $mail_instID = $this->ReadPropertyInteger('mail_instID');
         $sms_instID = $this->ReadPropertyInteger('sms_instID');
@@ -1667,7 +1667,7 @@ class NoticeBase extends IPSModule
         return $targets;
     }
 
-    public function GetPresence()
+    public function GetPresence(): array
     {
         $presence = [];
         $users = json_decode($this->ReadPropertyString('users'), true);
@@ -1700,7 +1700,7 @@ class NoticeBase extends IPSModule
         return ($a_id < $b_id) ? -1 : 1;
     }
 
-    private function RebuildHtml()
+    private function RebuildHtml(): void
     {
         $logger_scriptID = $this->ReadPropertyInteger('logger_scriptID');
         if (IPS_ScriptExists($logger_scriptID)) {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class NoticeEvent extends IPSModule
+class NoticeEvent extends IPSModuleStrict
 {
     use Notice\StubsCommonLib;
     use NoticeLocalLib;
@@ -15,7 +15,7 @@ class NoticeEvent extends IPSModule
     public static $TIMEUNIT_HOURS = 2;
     public static $TIMEUNIT_DAYS = 3;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -27,7 +27,7 @@ class NoticeEvent extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -52,7 +52,7 @@ class NoticeEvent extends IPSModule
 
         $this->RegisterPropertyInteger('max_repetitions', 0);
 
-        $this->RegisterPropertyBoolean('recovery_notify', 0);
+        $this->RegisterPropertyBoolean('recovery_notify', false);
         $this->RegisterPropertyString('recovery_subject', '');
         $this->RegisterPropertyString('recovery_message', '');
         $this->RegisterPropertyInteger('recovery_severity', self::$SEVERITY_UNKNOWN);
@@ -71,7 +71,7 @@ class NoticeEvent extends IPSModule
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
     }
 
-    private function CheckModuleConfiguration()
+    private function CheckModuleConfiguration(): array
     {
         $r = [];
 
@@ -93,7 +93,7 @@ class NoticeEvent extends IPSModule
         return $r;
     }
 
-    private function CheckModuleUpdate(array $oldInfo, array $newInfo)
+    private function CheckModuleUpdate(array $oldInfo, array $newInfo): array
     {
         $r = [];
 
@@ -107,7 +107,7 @@ class NoticeEvent extends IPSModule
         return $r;
     }
 
-    private function CompleteModuleUpdate(array $oldInfo, array $newInfo)
+    private function CompleteModuleUpdate(array $oldInfo, array $newInfo): string
     {
         if ($this->version2num($oldInfo) < $this->version2num('1.13')) {
             @$varID = $this->GetIDForIdent('TimerStarted');
@@ -119,7 +119,7 @@ class NoticeEvent extends IPSModule
         return '';
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -185,7 +185,7 @@ class NoticeEvent extends IPSModule
         }
     }
 
-    public function Migrate($JSONData)
+    public function Migrate(string $JSONData): string
     {
         parent::Migrate($JSONData);
 
@@ -197,7 +197,7 @@ class NoticeEvent extends IPSModule
         return $changed ? $this->MigrateEncode($data) : '';
     }
 
-    public function MessageSink($tstamp, $senderID, $message, $data)
+    public function MessageSink(int $tstamp, int $senderID, int $message, array $data): void
     {
         parent::MessageSink($tstamp, $senderID, $message, $data);
 
@@ -479,7 +479,7 @@ class NoticeEvent extends IPSModule
         return $formActions;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->CommonRequestAction($ident, $value)) {
             return;
@@ -503,7 +503,7 @@ class NoticeEvent extends IPSModule
         }
     }
 
-    public function TriggerEvent(bool $force = false)
+    public function TriggerEvent(bool $force = false): void
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
@@ -608,7 +608,7 @@ class NoticeEvent extends IPSModule
         $this->PopCallChain(__FUNCTION__);
     }
 
-    public function StopEvent()
+    public function StopEvent(): void
     {
         $this->PushCallChain(__FUNCTION__);
 
@@ -634,7 +634,7 @@ class NoticeEvent extends IPSModule
         $this->PopCallChain(__FUNCTION__);
     }
 
-    private function CheckTimer()
+    private function CheckTimer(): void
     {
         $this->PushCallChain(__FUNCTION__);
 
@@ -710,7 +710,7 @@ class NoticeEvent extends IPSModule
         $this->PopCallChain(__FUNCTION__);
     }
 
-    private function GetTimeunitAsOptions()
+    private function GetTimeunitAsOptions(): array
     {
         return [
             [
@@ -776,7 +776,7 @@ class NoticeEvent extends IPSModule
         return $s;
     }
 
-    private function GetNoticeContent(int $repetition, bool $recovery)
+    private function GetNoticeContent(int $repetition, bool $recovery): array
     {
         if ($recovery) {
             $subject = $this->ReadPropertyString('recovery_subject');
@@ -893,7 +893,7 @@ class NoticeEvent extends IPSModule
         return $r;
     }
 
-    private function ShowNoticeDetails($params)
+    private function ShowNoticeDetails($params): void
     {
         $jparams = @json_decode((string) $params, true);
         if (is_array($jparams) == false) {
@@ -979,9 +979,10 @@ class NoticeEvent extends IPSModule
             return false;
         }
 
-        $noticeBase = $this->GetNoticeBase();
-        if (IPS_InstanceExists($noticeBase)) {
-            return Notice_Log($noticeBase, $message, $severity, $params);
+        // die Regel kennt die Mitteilungs-Basis
+        $ruleID = $this->ReadPropertyInteger('ruleID');
+        if (IPS_InstanceExists($ruleID)) {
+            return Notice_Log($ruleID, $message, $severity, $params);
         }
         return false;
     }

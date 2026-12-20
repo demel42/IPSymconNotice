@@ -1,5 +1,14 @@
 # Versions-Historie
 
+- 2.0 @ 20.12.2026 09:30
+  - Änderung: Umstellung auf die Basisklasse `IPSModuleStrict`
+    - die Statusvariablen sind schreibgeschützt, `SetValue()` aus eigenen Skripten ist nicht mehr möglich
+  - Fix: `Notice_Log()` einer Ereignis-Instanz brach mit einem Fehler ab; das Log geht jetzt über die zugeordnete Regel
+  - Änderung: Mindestversion Symcon 8.2
+  - interne Änderungen
+  - update submodule CommonStubs
+    - Unterstützung von `IPSModuleStrict`
+
 - 1.18.1 @ 18.12.2026 10:17
   - Fix: Anwesenheitsstatus ließ sich bei Darstellungen (ohne Variablenprofil) nicht mehr setzen
   - update submodule CommonStubs
