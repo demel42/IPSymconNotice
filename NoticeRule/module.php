@@ -503,15 +503,6 @@ class NoticeRule extends IPSModuleStrict
 
         $formActions[] = [
             'type'      => 'ExpansionPanel',
-            'caption'   => 'Expert area',
-            'expanded'  => false,
-            'items'     => [
-                $this->GetInformationFormItem(),
-            ]
-        ];
-
-        $formActions[] = [
-            'type'      => 'ExpansionPanel',
             'caption'   => 'Test area',
             'expanded'  => false,
             'items'     => [

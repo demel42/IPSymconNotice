@@ -3,7 +3,7 @@
 		"de": {
 			"Notice base": "Mitteilungs-Basis",
 
-			"__function__": "CheckConfiguration",
+			"__function: CheckConfiguration__": "",
 			"User \"{$user_id}\": field \"{$field}\" must be json-coded": "Benutzer \"{$user_id}\": Feld \"{$field}\" muss json-kodiert sein",
 			"Field \"{$field}\" must be json-coded": "Feld \"{$field}\" muss json-kodiert sein",
 			"at minimum one valid users must be defined": "mindestens ein gültiger Benutzer muss definiert sein",
@@ -14,7 +14,7 @@
 			"Script defaults": "sonstige Standardeinstellungen (Skript)",
 			"Initial must be specified": "Kürzel muss angegeben sein",
 
-			"__function__": "CheckUpdate",
+			"__function: CheckUpdate__": "",
 			"Set ident of media objects": "Ident der Media-Objekte setzen",
 
 			"__elements__": "",
@@ -76,7 +76,7 @@
 
 			"Presence state of": "Präsenz-Status von",
 
-			"__function__": "DeliverWebfront",
+			"__function: DeliverWebfront__": "",
 			"Notify {$target} failed": "Mitteilung an {$target} fehlgeschlagen",
 			"Notify {$target} succeed": "Mitteilung an {$target} erfolgreich",
 

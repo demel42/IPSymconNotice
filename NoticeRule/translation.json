@@ -4,7 +4,7 @@
 			"Notice rule": "Mitteilungs-Regel",
 			"Notice base": "Mitteilungs-Basis",
 
-			"__function__": "CheckConfiguration",
+			"__function: CheckConfiguration__": "",
 			"Field \"{$field}\" is not configured": "Feld \"{$field}\" ist nicht konfiguriert",
 			"Target \"{$target}\": field \"{$field}\" must be json-coded": "Ziel \"{$target}\": Feld \"{$field}\" muss json.kodiert sein",
 			"at minimum one valid recipients must be defined": "mindestens ein gültiger Empfänger muss definiert sein",
@@ -46,7 +46,7 @@
 			"Sound": "Signalton",
 			"Test sound": "Signalton testen",
 
-			"__function__": "CheckRuleValidity",
+			"__function: CheckRuleValidity__": "",
 			"Result of the test": "Ergebnis der Überprüfung",
 			"At home": "zu Hause",
 			"Be away": "unterwegs",

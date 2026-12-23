@@ -4,10 +4,10 @@
 			"Notice event": "Mitteilungs-Ereignis",
 			"Notice rule": "Mitteilungs-Regel",
 
-			"__function__": "CheckUpdate",
+			"__function: CheckUpdate__": "",
 			"Change ident of variable 'TimerStarted' to 'EventStarted'": "Änderung des Ident der Variablen 'TimerStarted' in 'EventStarted'",
 
-			"__function__": "CheckConfiguration",
+			"__function: CheckConfiguration__": "",
 			"Field \"{$field}\" is not configured": "Feld \"{$field}\" ist nicht konfiguriert",
 			"Number of repetitions is configured, but neither a fixed value nor the variable":
 				"Anzahl der Wiederholungen ist konfiguriert, aber weder ein fester Wert noch die Variable",
@@ -45,7 +45,7 @@
 
 			"Instance activity messages in IP-Symcon": "Meldungen zu Instanz-Aktivitäten in IP-Symcon",
 
-			"__options__": "Timeunit",
+			"__options: Timeunit__": "",
 			"Seconds": "Sekunden",
 			"Minutes": "Minuten",
 			"Hours": "Stunden",
@@ -58,11 +58,11 @@
 			"Trigger event": "Ereignis auslösen",
 			"Stop event": "Ereignis stoppen",
 
-			"__action__": "ShowNoticeDetails",
+			"__action: ShowNoticeDetails__": "",
 			"Show notice details": "Mitteilung-Details anzeigen",
 			"Current repetition": "aktuelle Wiederholung",
 			"Is the recovery": "ist die Wiederherstellung",
-			"__function__": "ShowNoticeDetails",
+			"__function: ShowNoticeDetails__": "",
 			"Result of notice details": "Ergebnis der Mitteilung-Details",
 			"Severity": "Schweregrad",
 			"Message text": "Nachricht",

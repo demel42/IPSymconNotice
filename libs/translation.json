@@ -1,7 +1,7 @@
 {
 	"translations": {
 		"de": {
-			"__options__": "Severity",
+			"__options: Severity__": "",
 			"undef": "- nicht angegeben -",
 			"Information": "Information",
 			"Notice": "Hinweis",
@@ -9,7 +9,7 @@
 			"Alert": "Alarm",
 			"Debug": "Fehlersuche",
 
-			"__options__": "WebfrontSounds",
+			"__options: WebfrontSounds__": "",
 			"alarm": "Alarm",
 			"bell": "Glocke",
 			"boom": "Bumm",
@@ -30,7 +30,7 @@
 			"trickling": "tröpfeln",
 			"turn": "drehen",
 
-			"__options__": "Usage",
+			"__options: Usage__": "",
 			"always": "immer",
 			"if at home": "wenn zu Hause",
 			"if away": "wenn unterwegs",
@@ -39,18 +39,18 @@
 			"first come": "erster gekommen",
 			"if no one else": "wenn sonst keiner",
 
-			"__options__": "Loglevel",
+			"__options: Loglevel__": "",
 			"None": "Nichts",
 			"Message": "Standardnachricht",
 			"Notify": "Benachrichtigung",
 
-			"__variableprofile__": "Notice.Presence",
+			"__variableprofile: Notice.Presence__": "",
 			"unknown": "unbekannt",
 			"at home": "zuhause",
 			"be away": "unterwegs",
 			"on vacation": "im Urlaub",
 
-			"__variableprofile__": "Notice.YesNo",
+			"__variableprofile: Notice.YesNo__": "",
 			"Yes": "Ja",
 			"No": "Nein",
 

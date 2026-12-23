@@ -234,7 +234,7 @@ Alle diese Aktionen haben folgende Zusatzfunktion
 |                                       |         |              | |
 | Darstellungen statt Variablenprofilen verwenden | boolean | _[1]_ | ab Symcon 9.0 _[1]_ |
 |                                       |         |              | |
-| Protokollierung und Debug             |         |              | Panel: _Geheimnisse im Debug anzeigen_ (siehe _Geheimnisse im Debug_) |
+| Protokollierung und Debug             |         |              | Panel: _Geheimnisse im Debug anzeigen_ (siehe _Geheimnisse im Debug_), Schaltflächen _Modul-Informationen_ und _Ressourcenverbrauch_ |
 
 * unbeweglich<br>
 z.B. für die Mitteilung an einen Admin-Mail-Account
@@ -321,7 +321,7 @@ alle Argumente werden über *_IPS* weitergegeben
 |                                       |         |              | |
 | Meldungen zu Instanz-Aktivitäten      | integer |              | IPS-Meldungen zu Aktivitäten der Instanz |
 |                                       |         |              | |
-| Protokollierung und Debug             |         |              | Panel: _Geheimnisse im Debug anzeigen_ (siehe _Geheimnisse im Debug_) |
+| Protokollierung und Debug             |         |              | Panel: _Geheimnisse im Debug anzeigen_ (siehe _Geheimnisse im Debug_), Schaltflächen _Modul-Informationen_ und _Ressourcenverbrauch_ |
 
 #### Mitteilungs-Ereignis (_NoticeEvent_)
 
@@ -362,7 +362,7 @@ alle Argumente werden über *_IPS* weitergegeben
 |                                       |         |              | |
 | Darstellungen statt Variablenprofilen verwenden | boolean | _[1]_ | ab Symcon 9.0 _[1]_ |
 |                                       |         |              | |
-| Protokollierung und Debug             |         |              | Panel: _Geheimnisse im Debug anzeigen_ (siehe _Geheimnisse im Debug_) |
+| Protokollierung und Debug             |         |              | Panel: _Geheimnisse im Debug anzeigen_ (siehe _Geheimnisse im Debug_), Schaltflächen _Modul-Informationen_ und _Ressourcenverbrauch_ |
 
 * Skript ...<br>
 dem Skript werden in dem Array *_IPS* folgende Daten übergeben
@@ -424,7 +424,7 @@ Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden 
 
 | Bezeichnung                | Beschreibung |
 | :------------------------- | :----------- |
-| Experten-Bereich           | Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen (nicht bei _Mitteilungs-Regeln_), Modul-Informationen, Ressourcenverbrauch |
+| Experten-Bereich           | Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen (nicht bei _Mitteilungs-Regeln_) |
 
 #### Geheimnisse im Debug
 
